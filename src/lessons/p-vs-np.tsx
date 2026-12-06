@@ -3,9 +3,12 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { Shelf } from "../components/iso/shelf";
+import { countLabel } from "../lib/count-label";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { SHELF } from "../components/iso/shelf-geometry";
 
@@ -84,31 +87,29 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title={frame.phase === "verify" ? "Checking an answer" : "Searching for one"}
-                badge={frame.phase === "verify" ? "1 check" : `${frame.tries} tries`}
+                badge={frame.phase === "verify" ? "1 check" : countLabel(frame.tries, "try", "tries")}
                 isHighlighted={panel === "work"}
             >
-                <div className="stat-row is-active">
-                    <span>{frame.phase === "verify" ? "Additions to check" : "Subsets tried"}</span>
-                    <span key={frame.tries} className="stat-value tick">
-                        {frame.phase === "verify" ? frame.chosen.length - 1 : frame.tries}
-                    </span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        Subsets in total<small>2ⁿ − 1 for n = {input.values.length}</small>
-                    </span>
-                    <span className="stat-value">{subsets}</span>
-                </div>
+                <StatRow
+                    label={frame.phase === "verify" ? "Additions to check" : "Subsets tried"}
+                    value={frame.phase === "verify" ? frame.chosen.length - 1 : frame.tries}
+                    tickOn={frame.tries}
+                    isActive
+                />
+                <StatRow
+                    label="Subsets in total"
+                    hint={`2ⁿ − 1 for n = ${input.values.length}`}
+                    value={subsets}
+                />
             </SidePanel>
             <SidePanel title="Check vs search" isHighlighted={panel === "growth"}>
                 {[6, 20, 40, 60].map(count => (
-                    <div className="stat-row" key={count}>
-                        <span>
-                            n = {count}
-                            <small>check ≈ {count} steps</small>
-                        </span>
-                        <span className="stat-value">{(2 ** count).toExponential(1)}</span>
-                    </div>
+                    <StatRow
+                        key={count}
+                        label={`n = ${count}`}
+                        hint={`check ≈ ${count} steps`}
+                        value={(2 ** count).toExponential(1)}
+                    />
                 ))}
                 <p className="muted">Right column: subsets a blind search may try.</p>
             </SidePanel>
@@ -123,6 +124,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     found: [5, 6],
 };
 
+const DEFAULT_INPUT: Input = { values: [3, 34, 4, 12, 5, 2], target: 9, certificate: [2, 4] };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "p-vs-np");
+
 export const pVsNp: Lesson<Input, Frame> = {
     id: "p-vs-np",
     pseudocode: [
@@ -133,7 +138,7 @@ export const pVsNp: Lesson<Input, Frame> = {
         "        if sum(subset) == target:",
         "            return subset",
     ],
-    input: { values: [3, 34, 4, 12, 5, 2], target: 9, certificate: [2, 4] },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -152,7 +157,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "Checking is easy",
             short: "Verify",
             kind: "concept",
-            frame: 1,
+            frame: at(frame => frame.phase === "verify"),
             panel: "work",
             body: (
                 <p>
@@ -169,7 +174,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "Finding is the hard part",
             short: "Search",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.tries === 3),
             body: (
                 <p>
                     Without a hint, the obvious method is to try subsets one by one and add each up.
@@ -180,7 +185,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "Try after try",
             short: "Tries",
             kind: "step",
-            frame: 12,
+            frame: at(frame => frame.tries === 11),
             panel: "work",
             body: (
                 <p>
@@ -193,7 +198,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "Found after 20 tries",
             short: "Found",
             kind: "result",
-            frame: 21,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     The 20th subset is 4 + 5. With six numbers there were 63 subsets to try in the
@@ -205,7 +210,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "Every extra number doubles it",
             short: "Cost",
             kind: "cost",
-            frame: 21,
+            frame: TOUR.length - 1,
             panel: "growth",
             body: (
                 <p>
@@ -223,7 +228,7 @@ export const pVsNp: Lesson<Input, Frame> = {
             title: "The open question",
             short: "P vs NP",
             kind: "idea",
-            frame: 21,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     <strong>P</strong> holds problems we can solve quickly. <strong>NP</strong>{" "}

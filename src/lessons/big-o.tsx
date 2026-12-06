@@ -1,10 +1,11 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { StatRow } from "../components/stat-row";
+import { SidePanel } from "../components/side-panel";
 
 type GrowthId = "constant" | "log" | "linear" | "quadratic";
 
@@ -164,18 +165,14 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel title="Steps taken" isHighlighted={panel === "steps"}>
                 {GROWTHS.map(growth => (
-                    <div
+                    <StatRow
                         key={growth.id}
-                        className={`stat-row${frame.focus === growth.id ? " is-active" : ""}`}
-                    >
-                        <span>
-                            {growth.name}
-                            <small>{growth.label}</small>
-                        </span>
-                        <span key={growth.steps(frame.size)} className="stat-value tick">
-                            {growth.steps(frame.size)}
-                        </span>
-                    </div>
+                        label={growth.name}
+                        hint={growth.label}
+                        value={growth.steps(frame.size)}
+                        tickOn={growth.steps(frame.size)}
+                        isActive={frame.focus === growth.id}
+                    />
                 ))}
                 <p className="muted" style={{ marginTop: 8 }}>
                     Counted for <em>n</em> = {frame.size} items. One small cube is one step.

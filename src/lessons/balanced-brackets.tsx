@@ -1,10 +1,13 @@
 import type { Lesson, SimulationProps } from "./types";
+import type { CellState } from "../components/cell-row";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { CellRow } from "../components/cell-row";
+import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
 
 type Input = { text: string };
@@ -160,18 +163,15 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`${Math.min(frame.index + 1, input.text.length)} / ${input.text.length}`}
                 isHighlighted={panel === "text"}
             >
-                <div className="cells" aria-label="Input text">
-                    {[...input.text].map((bracket, index) => {
-                        let state = "";
-                        if (index < frame.index) state = "is-dead";
-                        if (index === frame.index) state = "is-hot";
-                        return (
-                            <span key={index} className={`cell ${state}`}>
-                                {bracket}
-                            </span>
-                        );
+                <CellRow
+                    label="Input text"
+                    cells={[...input.text].map((bracket, index) => {
+                        let state: CellState | null = null;
+                        if (index < frame.index) state = "dead";
+                        if (index === frame.index) state = "hot";
+                        return { label: bracket, state };
                     })}
-                </div>
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     {verdictText(frame, input.text)}
                 </p>
@@ -181,17 +181,13 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`depth ${frame.stack.length}`}
                 isHighlighted={panel === "stack"}
             >
-                <div className="cells">
-                    {frame.stack.length === 0 ? <span className="cell is-dead">empty</span> : null}
-                    {frame.stack.map((item, index) => (
-                        <span
-                            key={index}
-                            className={`cell ${index === frame.stack.length - 1 ? "is-hot" : "is-live"}`}
-                        >
-                            {item.bracket}
-                        </span>
-                    ))}
-                </div>
+                <CellRow
+                    cells={frame.stack.map((item, index) => ({
+                        label: item.bracket,
+                        state: index === frame.stack.length - 1 ? "hot" : "live",
+                    }))}
+                    emptyLabel="empty"
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     Bottom → top. Only the top can be matched.
                 </p>
@@ -201,6 +197,8 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
 }
 
 const DEFAULT_INPUT: Input = { text: "{[()()]}" };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "balanced-brackets");
 
 export const balancedBrackets: Lesson<Input, Frame> = {
     id: "balanced-brackets",
@@ -233,7 +231,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             title: "Openers go on the stack",
             short: "Push",
             kind: "step",
-            frame: 1,
+            frame: at(frame => frame.phase === "push"),
             body: (
                 <p>
                     Read <code>{"{[()()]}"}</code> from the left. <code>{"{"}</code> opens something
@@ -246,7 +244,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             panel: "stack",
             short: "Push more",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.stack.length === 3),
             body: (
                 <p>
                     <code>[</code> and <code>(</code> are pushed too. The top is always the most
@@ -259,7 +257,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             panel: "text",
             short: "Pop",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.phase === "pop"),
             body: (
                 <p>
                     <code>)</code> matches the <code>(</code> on top, so pop it. If it did not
@@ -275,7 +273,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             title: "Balanced",
             short: "Balanced",
             kind: "result",
-            frame: 9,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     Every closer matched its top and the stack is empty at the end. One pass, one

@@ -3,8 +3,11 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { countLabel } from "../lib/count-label";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 
@@ -177,7 +180,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title="Path taken"
-                badge={`${frame.path.length} ${frame.path.length === 1 ? "compare" : "compares"}`}
+                badge={countLabel(frame.path.length, "compare")}
                 isHighlighted={panel === "path"}
             >
                 <p className="panel-status">
@@ -197,28 +200,19 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 </div>
             </SidePanel>
             <SidePanel title="Tree shape" isHighlighted={panel === "shape"}>
-                <div className="stat-row">
-                    <span>Nodes</span>
-                    <span className="stat-value">
-                        {frame.nodes.length} / {input.inserts.length}
-                    </span>
-                </div>
-                <div className="stat-row is-active">
-                    <span>
-                        Height<small>most compares a search can need</small>
-                    </span>
-                    <span key={height} className="stat-value tick">
-                        {height}
-                    </span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        In order<small>left, node, right</small>
-                    </span>
-                    <span className="stat-value">
-                        {[...frame.nodes].sort((a, b) => a - b).join(" ")}
-                    </span>
-                </div>
+                <StatRow label="Nodes" value={`${frame.nodes.length} / ${input.inserts.length}`} />
+                <StatRow
+                    label="Height"
+                    hint="most compares a search can need"
+                    value={height}
+                    tickOn={height}
+                    isActive
+                />
+                <StatRow
+                    label="In order"
+                    hint="left, node, right"
+                    value={[...frame.nodes].sort((a, b) => a - b).join(" ")}
+                />
             </SidePanel>
         </>
     );
@@ -231,6 +225,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     search: [7, 8, 9],
     found: [8],
 };
+
+const DEFAULT_INPUT: Input = { inserts: [50, 30, 70, 20, 40, 60, 80], search: 60 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "binary-search-trees");
 
 export const binarySearchTrees: Lesson<Input, Frame> = {
     id: "binary-search-trees",
@@ -245,7 +243,7 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
         "    while node and node.value != value:",
         "        node = value < node ? node.left : node.right",
     ],
-    input: { inserts: [50, 30, 70, 20, 40, 60, 80], search: 60 },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -264,14 +262,14 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
             title: "The first value is the root",
             short: "Root",
             kind: "step",
-            frame: 1,
+            frame: at(frame => frame.phase === "place"),
             body: <p>50 arrives first, so it becomes the root. Every later value starts here.</p>,
         },
         {
             title: "Compare and turn",
             short: "Insert",
             kind: "step",
-            frame: 8,
+            frame: at(frame => frame.phase === "place" && frame.value === 20),
             panel: "path",
             body: (
                 <p>
@@ -284,7 +282,7 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
             title: "A balanced shape",
             short: "Built",
             kind: "result",
-            frame: 17,
+            frame: at(frame => frame.phase === "place" && frame.value === 80),
             panel: "shape",
             body: (
                 <p>
@@ -297,7 +295,7 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
             title: "Search for 60",
             short: "Search",
             kind: "step",
-            frame: 19,
+            frame: at(frame => frame.phase === "search" && frame.at === 70),
             body: (
                 <p>
                     60 is larger than 50, so the whole left half is skipped with one compare. Next,
@@ -309,7 +307,7 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
             title: "Found in three compares",
             short: "Found",
             kind: "result",
-            frame: 20,
+            frame: TOUR.length - 1,
             panel: "path",
             body: (
                 <p>
@@ -322,7 +320,7 @@ export const binarySearchTrees: Lesson<Input, Frame> = {
             title: "When the order goes wrong",
             short: "Cost",
             kind: "cost",
-            frame: 20,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     Insert already-sorted values and every node goes right. The tree turns into a

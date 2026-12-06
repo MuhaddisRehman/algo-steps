@@ -111,7 +111,7 @@ src/
   lessons/                course catalogue, one file per built lesson, shared types
   lib/                    projection maths, routing, theme, progress, recent lessons, i18n
   pages/                  lesson page and coming-soon page
-  styles/global.css       design tokens (dark and light) and all styles
+  styles/                 index.css imports tokens.css (dark and light) and one file per area
 docs/plans/               the plan used to match the original
 ```
 
@@ -120,6 +120,15 @@ docs/plans/               the plan used to match the original
 1. Create `src/lessons/<id>.tsx` exporting a `Lesson<Input, Frame>` whose `id` matches an entry in
    `catalogue.ts`.
 2. Add it to the `BUILT` array in `src/lessons/index.ts`.
+
+Shared pieces for the lesson file:
+
+- `const at = frameFinder(TOUR, "<id>")` (`src/lessons/frame-finder.ts`): steps pick their frame
+  by what it shows (`frame: at(frame => frame.phase === "found")`), not by counting.
+- `CellRow` (`src/components/cell-row.tsx`): a row of value cells with live, hot, good and dead
+  states.
+- `StatRow` (`src/components/stat-row.tsx`): a label, optional hint and value chip.
+- `countLabel(n, "look")` (`src/lib/count-label.ts`): badges like "1 look" and "3 looks".
 
 The sidebar, finder, step counts and "Next lesson" links pick it up automatically.
 

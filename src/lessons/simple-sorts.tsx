@@ -1,12 +1,16 @@
 import type { Lesson, SimulationProps } from "./types";
+import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { Shelf } from "../components/iso/shelf";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
+import { SidePanel } from "../components/side-panel";
 import { SHELF } from "../components/iso/shelf-geometry";
 
 type Input = { values: number[] };
@@ -155,39 +159,35 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
             <SidePanel title="The row" badge={`pass ${frame.pass}`} isHighlighted={panel === "row"}>
-                <div className="cells">
-                    {frame.items.map((item, index) => {
-                        let state = "";
-                        if (index >= frame.sortedFrom) state = "is-good";
+                <CellRow
+                    cells={frame.items.map((item, index) => {
+                        let state: CellState | null = null;
+                        if (index >= frame.sortedFrom) state = "good";
                         if (
                             frame.pair !== null &&
                             (index === frame.pair || index === frame.pair + 1)
                         )
-                            state = "is-hot";
-                        return (
-                            <span key={item.id} className={`cell ${state}`}>
-                                {item.value}
-                            </span>
-                        );
+                            state = "hot";
+                        return { key: item.id, label: item.value, state };
                     })}
-                </div>
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     Green blocks are in their final place.
                 </p>
             </SidePanel>
             <SidePanel title="Work done" isHighlighted={panel === "cost"}>
-                <div className={`stat-row${frame.phase === "compare" ? " is-active" : ""}`}>
-                    <span>Comparisons</span>
-                    <span key={frame.comparisons} className="stat-value tick">
-                        {frame.comparisons}
-                    </span>
-                </div>
-                <div className={`stat-row${frame.phase === "swap" ? " is-active" : ""}`}>
-                    <span>Swaps</span>
-                    <span key={frame.swaps} className="stat-value tick">
-                        {frame.swaps}
-                    </span>
-                </div>
+                <StatRow
+                    label="Comparisons"
+                    value={frame.comparisons}
+                    tickOn={frame.comparisons}
+                    isActive={frame.phase === "compare"}
+                />
+                <StatRow
+                    label="Swaps"
+                    value={frame.swaps}
+                    tickOn={frame.swaps}
+                    isActive={frame.phase === "swap"}
+                />
             </SidePanel>
         </>
     );
@@ -195,7 +195,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
 
 const DEFAULT_INPUT: Input = { values: [5, 2, 8, 3, 9, 1, 6] };
 const TOUR = makeFrames(DEFAULT_INPUT);
-const at = (predicate: (frame: Frame) => boolean) => Math.max(0, TOUR.findIndex(predicate));
+const at = frameFinder(TOUR, "simple-sorts");
 
 export const simpleSorts: Lesson<Input, Frame> = {
     id: "simple-sorts",

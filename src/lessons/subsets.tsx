@@ -3,8 +3,11 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 import { FloorText } from "../components/iso/floor-text";
@@ -163,26 +166,22 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`${frame.found.length} / ${total}`}
                 isHighlighted={panel === "found"}
             >
-                <div className="cells">
-                    {frame.found.length === 0 ? (
-                        <span className="cell is-dead">none yet</span>
-                    ) : null}
-                    {frame.found.map(path => (
-                        <span
-                            key={path}
-                            className={`cell ${frame.current === path ? "is-hot" : "is-good"}`}
-                        >
-                            {subsetOf(path, input.items)}
-                        </span>
-                    ))}
-                </div>
+                <CellRow
+                    cells={frame.found.map(path => ({
+                        key: path,
+                        label: subsetOf(path, input.items),
+                        state: frame.current === path ? "hot" : "good",
+                    }))}
+                    emptyLabel="none yet"
+                />
             </SidePanel>
             <SidePanel title="How fast it grows" isHighlighted={panel === "growth"}>
                 {[3, 10, 20, 30].map(count => (
-                    <div className="stat-row" key={count}>
-                        <span>{count} items</span>
-                        <span className="stat-value">{(2 ** count).toLocaleString()}</span>
-                    </div>
+                    <StatRow
+                        key={count}
+                        label={`${count} items`}
+                        value={(2 ** count).toLocaleString()}
+                    />
                 ))}
                 <p className="muted">Every extra item doubles the number of subsets.</p>
             </SidePanel>
@@ -191,6 +190,10 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
 }
 
 const PHASE_LINES: Record<Phase, number[]> = { visit: [4, 5, 6], record: [2, 3], done: [1] };
+
+const DEFAULT_INPUT: Input = { items: ["a", "b", "c"] };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "subsets");
 
 export const subsets: Lesson<Input, Frame> = {
     id: "subsets",
@@ -202,7 +205,7 @@ export const subsets: Lesson<Input, Frame> = {
         "    chosen.push(items[i]); explore(i + 1, chosen)  # take it",
         "    chosen.pop()                      # undo the choice",
     ],
-    input: { items: ["a", "b", "c"] },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -221,7 +224,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "Two choices per item",
             short: "Choices",
             kind: "concept",
-            frame: 1,
+            frame: at(frame => frame.current === "0"),
             body: (
                 <p>
                     Go through the items in order. For each one there are only two choices:{" "}
@@ -235,7 +238,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "A full set of choices",
             short: "First leaf",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.phase === "record"),
             panel: "found",
             body: (
                 <p>
@@ -248,7 +251,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "Back up one level",
             short: "Backtrack",
             kind: "step",
-            frame: 5,
+            frame: at(frame => frame.current === "01"),
             body: (
                 <p>
                     Return to the last decision and try the other branch. Undoing the latest choice
@@ -260,7 +263,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "Now take a",
             short: "Switch",
             kind: "step",
-            frame: 8,
+            frame: at(frame => frame.current === "1"),
             body: (
                 <p>
                     The whole left half is finished: every subset without a. Undo back to the root
@@ -272,7 +275,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "All eight subsets",
             short: "Done",
             kind: "result",
-            frame: 15,
+            frame: TOUR.length - 1,
             panel: "found",
             body: (
                 <p>
@@ -285,7 +288,7 @@ export const subsets: Lesson<Input, Frame> = {
             title: "It doubles every time",
             short: "Cost",
             kind: "cost",
-            frame: 15,
+            frame: TOUR.length - 1,
             panel: "growth",
             body: (
                 <p>

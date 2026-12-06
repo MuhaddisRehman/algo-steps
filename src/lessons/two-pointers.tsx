@@ -1,12 +1,17 @@
 import type { Lesson, SimulationProps } from "./types";
+import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { Shelf } from "../components/iso/shelf";
+import { countLabel } from "../lib/count-label";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
+import { SidePanel } from "../components/side-panel";
 import { SHELF } from "../components/iso/shelf-geometry";
 
 type Input = { values: number[]; target: number };
@@ -128,39 +133,25 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title="Pointers"
-                badge={`${frame.checks} ${frame.checks === 1 ? "check" : "checks"}`}
+                badge={countLabel(frame.checks, "check")}
                 isHighlighted={panel === "pointers"}
             >
-                <div className="cells">
-                    {input.values.map((value, index) => {
-                        let state = "is-live";
-                        if (index < frame.left || index > frame.right) state = "is-dead";
+                <CellRow
+                    cells={input.values.map((value, index) => {
+                        let state: CellState = "live";
+                        if (index < frame.left || index > frame.right) state = "dead";
                         if (
                             frame.phase !== "missing" &&
                             (index === frame.left || index === frame.right)
                         )
-                            state = frame.phase === "found" ? "is-good" : "is-hot";
-                        return (
-                            <span key={index} className={`cell ${state}`}>
-                                {value}
-                            </span>
-                        );
+                            state = frame.phase === "found" ? "good" : "hot";
+                        return { label: value, state };
                     })}
-                </div>
+                />
             </SidePanel>
             <SidePanel title="Checks compared" isHighlighted={panel === "cost"}>
-                <div className="stat-row is-active">
-                    <span>Two pointers</span>
-                    <span key={frame.checks} className="stat-value tick">
-                        {frame.checks}
-                    </span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        Every pair<small>brute force</small>
-                    </span>
-                    <span className="stat-value">{pairsByBruteForce}</span>
-                </div>
+                <StatRow label="Two pointers" value={frame.checks} tickOn={frame.checks} isActive />
+                <StatRow label="Every pair" hint="brute force" value={pairsByBruteForce} />
                 <p className="muted">Each check moves one pointer inward: at most n − 1 checks.</p>
             </SidePanel>
         </>
@@ -168,6 +159,8 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
 }
 
 const DEFAULT_INPUT: Input = { values: [1, 3, 4, 6, 8, 11, 14], target: 19 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "two-pointers");
 
 export const twoPointers: Lesson<Input, Frame> = {
     id: "two-pointers",
@@ -202,7 +195,7 @@ export const twoPointers: Lesson<Input, Frame> = {
             panel: "pointers",
             short: "Both ends",
             kind: "step",
-            frame: 1,
+            frame: at(frame => frame.phase === "check" && frame.checks === 1),
             body: (
                 <p>
                     Put one pointer on the smallest value and one on the largest. 1 + 14 = 15. That
@@ -214,7 +207,7 @@ export const twoPointers: Lesson<Input, Frame> = {
             title: "Too small: move left",
             short: "Move left",
             kind: "step",
-            frame: 2,
+            frame: at(frame => frame.phase === "check" && frame.checks === 2),
             body: (
                 <p>
                     The right pointer already holds the biggest value, so the only way to grow the
@@ -227,7 +220,7 @@ export const twoPointers: Lesson<Input, Frame> = {
             title: "Too big: move right",
             short: "Move right",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.phase === "check" && frame.checks === 4),
             body: (
                 <p>
                     6 + 14 = 20 is too big. The left pointer is already as small as it can usefully
@@ -240,7 +233,7 @@ export const twoPointers: Lesson<Input, Frame> = {
             panel: "cost",
             short: "Found",
             kind: "result",
-            frame: 7,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     8 + 11 = 19. Six checks instead of the 21 a brute-force search could need. The

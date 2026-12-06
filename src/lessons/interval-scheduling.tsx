@@ -3,8 +3,11 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 import { FloorText } from "../components/iso/floor-text";
@@ -141,17 +144,14 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`${frame.taken.length} kept`}
                 isHighlighted={panel === "booked"}
             >
-                <div className="cells">
-                    {frame.taken.length === 0 ? <span className="cell is-dead">none</span> : null}
-                    {frame.taken.map(name => (
-                        <span
-                            key={name}
-                            className={`cell ${frame.current === name ? "is-hot" : "is-good"}`}
-                        >
-                            {name}
-                        </span>
-                    ))}
-                </div>
+                <CellRow
+                    cells={frame.taken.map(name => ({
+                        key: name,
+                        label: name,
+                        state: frame.current === name ? "hot" : "good",
+                    }))}
+                    emptyLabel="none"
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     Room free from {frame.lastEnd}:00
                 </p>
@@ -160,24 +160,19 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 {frame.order.map(name => {
                     const meeting = byName.get(name) as Meeting;
                     return (
-                        <div
+                        <StatRow
                             key={name}
-                            className={`stat-row${frame.current === name ? " is-active" : ""}`}
-                        >
-                            <span>
-                                {name}
-                                <small>
-                                    {meeting.start}–{meeting.end}
-                                </small>
-                            </span>
-                            <span className="stat-value">
-                                {frame.taken.includes(name)
+                            label={name}
+                            hint={`${meeting.start}–${meeting.end}`}
+                            value={
+                                frame.taken.includes(name)
                                     ? "kept"
                                     : frame.skipped.includes(name)
                                       ? "skip"
-                                      : ""}
-                            </span>
-                        </div>
+                                      : ""
+                            }
+                            isActive={frame.current === name}
+                        />
                     );
                 })}
             </SidePanel>
@@ -193,6 +188,21 @@ const PHASE_LINES: Record<Phase, number[]> = {
     done: [6],
 };
 
+const DEFAULT_INPUT: Input = {
+    meetings: [
+        { name: "C", start: 0, end: 6 },
+        { name: "E", start: 3, end: 9 },
+        { name: "A", start: 1, end: 4 },
+        { name: "G", start: 6, end: 10 },
+        { name: "B", start: 3, end: 5 },
+        { name: "H", start: 8, end: 11 },
+        { name: "D", start: 5, end: 7 },
+        { name: "F", start: 5, end: 9 },
+    ],
+};
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "interval-scheduling");
+
 export const intervalScheduling: Lesson<Input, Frame> = {
     id: "interval-scheduling",
     pseudocode: [
@@ -203,18 +213,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
         "        keep meeting; free_from = meeting.end",
         "return kept",
     ],
-    input: {
-        meetings: [
-            { name: "C", start: 0, end: 6 },
-            { name: "E", start: 3, end: 9 },
-            { name: "A", start: 1, end: 4 },
-            { name: "G", start: 6, end: 10 },
-            { name: "B", start: 3, end: 5 },
-            { name: "H", start: 8, end: 11 },
-            { name: "D", start: 5, end: 7 },
-            { name: "F", start: 5, end: 9 },
-        ],
-    },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -233,7 +232,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             title: "Greedy: finish first",
             short: "Sort",
             kind: "idea",
-            frame: 1,
+            frame: at(frame => frame.phase === "sorted"),
             panel: "order",
             body: (
                 <p>
@@ -250,7 +249,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             title: "Take the earliest finish",
             short: "Take A",
             kind: "step",
-            frame: 2,
+            frame: at(frame => frame.phase === "take"),
             body: (
                 <p>
                     A ends at 4, before every other meeting. Keep it. The room is now busy until 4.
@@ -261,7 +260,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             title: "Skip what overlaps",
             short: "Skip",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.phase === "skip"),
             body: (
                 <p>
                     B starts at 3, before A finishes, so it is skipped. Once skipped, a meeting is
@@ -273,7 +272,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             title: "Keep going down the list",
             short: "Take D",
             kind: "step",
-            frame: 5,
+            frame: at(frame => frame.phase === "take" && frame.current === "D"),
             panel: "booked",
             body: <p>C overlaps too. D starts at 5, after A ended, so it is kept. Busy until 7.</p>,
         },
@@ -281,7 +280,7 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             title: "Three meetings, the most possible",
             short: "Done",
             kind: "result",
-            frame: 10,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     A, D and H. No schedule can fit four. One sort and one pass:{" "}

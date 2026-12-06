@@ -3,8 +3,10 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
 
@@ -152,18 +154,8 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`= ${frame.value}`}
                 isHighlighted={panel === "binary"}
             >
-                <div className="stat-row is-active">
-                    <span>value</span>
-                    <span key={frame.value} className="stat-value tick">
-                        {binary(frame.value)}
-                    </span>
-                </div>
-                <div className="stat-row">
-                    <span>mask</span>
-                    <span className="stat-value">
-                        {frame.mask === null ? "–" : binary(frame.mask)}
-                    </span>
-                </div>
+                <StatRow label="value" value={binary(frame.value)} tickOn={frame.value} isActive />
+                <StatRow label="mask" value={frame.mask === null ? "–" : binary(frame.mask)} />
                 <p className="muted" style={{ marginTop: 8 }}>
                     {describe(frame.operation) || "A byte: eight switches."}
                 </p>
@@ -175,10 +167,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     ["Is bit k on?", "x & (1 << k)"],
                     ["Double", "x << 1"],
                 ].map(([name, code]) => (
-                    <div className="stat-row" key={name}>
-                        <span>{name}</span>
-                        <span className="stat-value">{code}</span>
-                    </div>
+                    <StatRow key={name} label={name} value={code} />
                 ))}
             </SidePanel>
         </>
@@ -192,6 +181,18 @@ function linesFor(frame: Frame): number[] {
     return frame.phase === "mask" ? [base] : [base + 1];
 }
 
+const DEFAULT_INPUT: Input = {
+    start: 44,
+    operations: [
+        { kind: "set", bit: 0 },
+        { kind: "clear", bit: 3 },
+        { kind: "test", bit: 5 },
+        { kind: "shift" },
+    ],
+};
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "bits-and-masks");
+
 export const bitsAndMasks: Lesson<Input, Frame> = {
     id: "bits-and-masks",
     pseudocode: [
@@ -204,15 +205,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
         "on = (x & mask) != 0    # test bit 5",
         "x = x << 1              # shift left",
     ],
-    input: {
-        start: 44,
-        operations: [
-            { kind: "set", bit: 0 },
-            { kind: "clear", bit: 3 },
-            { kind: "test", bit: 5 },
-            { kind: "shift" },
-        ],
-    },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -232,7 +225,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "Pick bits with a mask",
             short: "Mask",
             kind: "concept",
-            frame: 1,
+            frame: at(frame => frame.phase === "mask"),
             body: (
                 <p>
                     A <strong>mask</strong> is a second number with 1s only where we want to act. To
@@ -245,7 +238,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "OR turns a bit on",
             short: "Set",
             kind: "step",
-            frame: 2,
+            frame: at(frame => frame.phase === "apply"),
             body: (
                 <p>
                     x | mask keeps every bit that was on and switches on the masked bit. 44 becomes{" "}
@@ -257,7 +250,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "AND with a hole turns a bit off",
             short: "Clear",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "clear"),
             body: (
                 <p>
                     The mask ~(1 {"<<"} 3) is all 1s except at bit 3. AND keeps everything else and
@@ -269,7 +262,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "AND reads a single bit",
             short: "Test",
             kind: "step",
-            frame: 6,
+            frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "test"),
             panel: "tricks",
             body: (
                 <p>
@@ -282,7 +275,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "Shift moves every bit",
             short: "Shift",
             kind: "step",
-            frame: 7,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     x {"<<"} 1 slides every bit one place left, which doubles the number: 37 becomes{" "}
@@ -294,7 +287,7 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             title: "Constant time, tiny space",
             short: "Cost",
             kind: "cost",
-            frame: 7,
+            frame: TOUR.length - 1,
             panel: "tricks",
             body: (
                 <p>

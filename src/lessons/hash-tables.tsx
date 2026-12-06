@@ -3,8 +3,11 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { countLabel } from "../lib/count-label";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
 
@@ -175,38 +178,22 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 isHighlighted={panel === "buckets"}
             >
                 {frame.table.map((chain, bucket) => (
-                    <div
+                    <StatRow
                         key={bucket}
-                        className={`stat-row${frame.bucket === bucket ? " is-active" : ""}`}
-                    >
-                        <span>bucket {bucket}</span>
-                        <span className="stat-value">{chain.join(" → ") || "–"}</span>
-                    </div>
+                        label={`bucket ${bucket}`}
+                        value={chain.join(" → ") || "–"}
+                        isActive={frame.bucket === bucket}
+                    />
                 ))}
             </SidePanel>
             <SidePanel
                 title="Lookup cost"
-                badge={`${frame.comparisons} ${frame.comparisons === 1 ? "compare" : "compares"}`}
+                badge={countLabel(frame.comparisons, "compare")}
                 isHighlighted={panel === "cost"}
             >
-                <div className="stat-row">
-                    <span>
-                        Hash table<small>short chains</small>
-                    </span>
-                    <span className="stat-value">O(1)</span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        Unsorted list<small>scan everything</small>
-                    </span>
-                    <span className="stat-value">O(n)</span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        Worst case<small>every key in one bucket</small>
-                    </span>
-                    <span className="stat-value">O(n)</span>
-                </div>
+                <StatRow label="Hash table" hint="short chains" value="O(1)" />
+                <StatRow label="Unsorted list" hint="scan everything" value="O(n)" />
+                <StatRow label="Worst case" hint="every key in one bucket" value="O(n)" />
             </SidePanel>
         </>
     );
@@ -221,6 +208,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     found: [8],
 };
 
+const DEFAULT_INPUT: Input = { keys: [12, 9, 20, 17, 3], lookup: 17, buckets: 5 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "hash-tables");
+
 export const hashTables: Lesson<Input, Frame> = {
     id: "hash-tables",
     pseudocode: [
@@ -234,7 +225,7 @@ export const hashTables: Lesson<Input, Frame> = {
         "        if item == key: return item",
         "    return missing",
     ],
-    input: { keys: [12, 9, 20, 17, 3], lookup: 17, buckets: 5 },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -253,7 +244,7 @@ export const hashTables: Lesson<Input, Frame> = {
             title: "Hash the key",
             short: "Hash",
             kind: "concept",
-            frame: 1,
+            frame: at(frame => frame.phase === "hash"),
             body: (
                 <p>
                     A hash function turns a key into a bucket number. Here it is simply{" "}
@@ -269,7 +260,7 @@ export const hashTables: Lesson<Input, Frame> = {
             title: "Fill the table",
             short: "Insert",
             kind: "step",
-            frame: 6,
+            frame: at(frame => frame.phase === "place" && frame.key === 20),
             panel: "buckets",
             body: (
                 <p>
@@ -281,7 +272,7 @@ export const hashTables: Lesson<Input, Frame> = {
             title: "Two keys, one bucket",
             short: "Collision",
             kind: "warning",
-            frame: 8,
+            frame: at(frame => frame.phase === "collide"),
             body: (
                 <p>
                     17 mod 5 is also 2. Bucket 2 already holds 12, so 17 is chained on top of it.
@@ -293,7 +284,7 @@ export const hashTables: Lesson<Input, Frame> = {
             title: "Look up 17",
             short: "Lookup",
             kind: "step",
-            frame: 12,
+            frame: at(frame => frame.phase === "probe"),
             body: (
                 <p>
                     Hash 17 to bucket 2 and only look there. The first item is 12, not a match, so
@@ -305,7 +296,7 @@ export const hashTables: Lesson<Input, Frame> = {
             title: "Found in two compares",
             short: "Found",
             kind: "result",
-            frame: 13,
+            frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>

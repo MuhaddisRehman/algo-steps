@@ -3,11 +3,15 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { countLabel } from "../lib/count-label";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
-import { FloorArrow } from "../components/iso/floor-arrow";
 import { FloorText } from "../components/iso/floor-text";
+import { FloorArrow } from "../components/iso/floor-arrow";
 
 type Node = { id: number; value: number };
 
@@ -131,20 +135,20 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title="Following the links"
-                badge={`${frame.hops} ${frame.hops === 1 ? "hop" : "hops"}`}
+                badge={countLabel(frame.hops, "hop")}
                 isHighlighted={panel === "chain"}
             >
-                <div className="cells">
-                    {frame.nodes.map((node, index) => (
-                        <span
-                            key={node.id}
-                            className={`cell ${frame.cursor === index ? "is-hot" : ""}${frame.special === node.id ? " is-live" : ""}`}
-                        >
-                            {node.value}
-                        </span>
-                    ))}
-                    <span className="cell is-dead">null</span>
-                </div>
+                <CellRow
+                    cells={frame.nodes.map((node, index) => ({
+                        key: node.id,
+                        label: node.value,
+                        state: [
+                            frame.cursor === index && "hot",
+                            frame.special === node.id && "live",
+                        ],
+                    }))}
+                    endLabel="null"
+                />
             </SidePanel>
             <SidePanel title="What it costs" isHighlighted={panel === "cost"}>
                 {[
@@ -152,13 +156,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     ["Add at the head", "two pointer writes", "O(1)"],
                     ["Remove after a node", "one pointer write", "O(1)"],
                 ].map(([name, detail, cost]) => (
-                    <div className="stat-row" key={name}>
-                        <span>
-                            {name}
-                            <small>{detail}</small>
-                        </span>
-                        <span className="stat-value">{cost}</span>
-                    </div>
+                    <StatRow key={name} label={name} hint={detail} value={cost} />
                 ))}
             </SidePanel>
         </>
@@ -175,6 +173,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     removed: [10],
 };
 
+const DEFAULT_INPUT: Input = { values: [3, 8, 5, 9], find: 5, push: 1, remove: 8 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "linked-lists");
+
 export const linkedLists: Lesson<Input, Frame> = {
     id: "linked-lists",
     pseudocode: [
@@ -189,7 +191,7 @@ export const linkedLists: Lesson<Input, Frame> = {
         "remove_after(prev):",
         "    prev.next = prev.next.next",
     ],
-    input: { values: [3, 8, 5, 9], find: 5, push: 1, remove: 8 },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -213,7 +215,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "No jumping ahead",
             short: "Walk",
             kind: "problem",
-            frame: 2,
+            frame: at(frame => frame.phase === "walk" && frame.cursor === 1),
             panel: "chain",
             body: (
                 <p>
@@ -226,7 +228,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "Found after two hops",
             short: "Found",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.phase === "found"),
             body: (
                 <p>
                     The third node holds 5. Reaching item k always costs k hops, so reading by
@@ -238,7 +240,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "Add a node at the front",
             short: "New node",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.phase === "new-node"),
             body: (
                 <p>
                     Make a node for <strong>1</strong> and point it at the current head. Nothing
@@ -250,7 +252,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "Move the head",
             short: "Relink",
             kind: "step",
-            frame: 5,
+            frame: at(frame => frame.phase === "relink-head"),
             body: (
                 <p>
                     Point <strong>head</strong> at the new node. Two pointer writes, whatever the
@@ -262,7 +264,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "Remove by skipping",
             short: "Unlink",
             kind: "step",
-            frame: 6,
+            frame: at(frame => frame.phase === "unlink"),
             body: (
                 <p>
                     To remove <strong>8</strong>, the node before it points past it, straight to 5.
@@ -274,7 +276,7 @@ export const linkedLists: Lesson<Input, Frame> = {
             title: "Cheap edits, slow lookups",
             short: "Cost",
             kind: "cost",
-            frame: 7,
+            frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>

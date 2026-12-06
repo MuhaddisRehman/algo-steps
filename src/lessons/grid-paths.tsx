@@ -3,8 +3,10 @@ import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 
 type Input = { rows: number; columns: number };
@@ -166,24 +168,29 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 </table>
             </SidePanel>
             <SidePanel title="Work compared" isHighlighted={panel === "cost"}>
-                <div className="stat-row is-active">
-                    <span>
-                        Fill the table<small>one addition per cell</small>
-                    </span>
-                    <span className="stat-value">{input.rows * input.columns}</span>
-                </div>
-                <div className="stat-row">
-                    <span>
-                        Walk every path<small>{moves} moves each</small>
-                    </span>
-                    <span className="stat-value">{brute * moves}</span>
-                </div>
+                <StatRow
+                    label="Fill the table"
+                    hint="one addition per cell"
+                    value={input.rows * input.columns}
+                    isActive
+                />
+                <StatRow
+                    label="Walk every path"
+                    hint={`${moves} moves each`}
+                    value={brute * moves}
+                />
             </SidePanel>
         </>
     );
 }
 
 const PHASE_LINES: Record<Phase, number[]> = { start: [1], edge: [3, 4], fill: [5, 6], done: [7] };
+
+const DEFAULT_INPUT: Input = { rows: 4, columns: 5 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "grid-paths");
+const atCell = (row: number, column: number) =>
+    at(frame => frame.cell?.[0] === row && frame.cell[1] === column);
 
 export const gridPaths: Lesson<Input, Frame> = {
     id: "grid-paths",
@@ -196,7 +203,7 @@ export const gridPaths: Lesson<Input, Frame> = {
         "        ways[cell] = ways[above] + ways[left]",
         "return ways[bottom right]",
     ],
-    input: { rows: 4, columns: 5 },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -215,7 +222,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "The edges are easy",
             short: "Edges",
             kind: "step",
-            frame: 5,
+            frame: atCell(0, 4),
             body: (
                 <p>
                     Along the top row there is only one way to reach each cell: keep going right.
@@ -227,7 +234,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "Every cell comes from two places",
             short: "Recurrence",
             kind: "concept",
-            frame: 7,
+            frame: at(frame => frame.phase === "fill"),
             panel: "code",
             body: (
                 <p>
@@ -245,7 +252,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "Fill row by row",
             short: "Fill",
             kind: "step",
-            frame: 13,
+            frame: atCell(2, 2),
             panel: "table",
             body: (
                 <p>
@@ -258,7 +265,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "Taller blocks, more routes",
             short: "Growth",
             kind: "step",
-            frame: 18,
+            frame: atCell(3, 2),
             body: (
                 <p>
                     The counts grow quickly toward the far corner, because routes from both
@@ -270,7 +277,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "35 routes",
             short: "Done",
             kind: "result",
-            frame: 21,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     The bottom-right cell holds <strong>35</strong>. We never listed a single route,
@@ -282,7 +289,7 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "Table beats brute force",
             short: "Cost",
             kind: "cost",
-            frame: 21,
+            frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>

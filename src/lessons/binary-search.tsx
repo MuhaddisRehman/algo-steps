@@ -1,12 +1,16 @@
 import type { Lesson, SimulationProps } from "./types";
+import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { Shelf } from "../components/iso/shelf";
+import { countLabel } from "../lib/count-label";
+import { CellRow } from "../components/cell-row";
+import { SidePanel } from "../components/side-panel";
 import { SHELF } from "../components/iso/shelf-geometry";
 
 type Input = { values: number[]; target: number };
@@ -184,23 +188,18 @@ function Side({ input, frame, frames, frameIndex, panel }: SimulationProps<Input
         <>
             <SidePanel
                 title="Search space"
-                badge={`${frame.looks} ${frame.looks === 1 ? "look" : "looks"}`}
+                badge={countLabel(frame.looks, "look")}
                 isHighlighted={panel === "space"}
             >
-                <div className="cells" aria-label="Search space">
-                    {input.values.map((value, index) => {
-                        const isOut = index < frame.low || index > frame.high;
-                        let state = "is-live";
-                        if (frame.middle === index)
-                            state = frame.phase === "found" ? "is-good" : "is-hot";
-                        else if (isOut) state = "is-dead";
-                        return (
-                            <span key={index} className={`cell ${state}`}>
-                                {value}
-                            </span>
-                        );
+                <CellRow
+                    label="Search space"
+                    cells={input.values.map((value, index) => {
+                        let state: CellState = "live";
+                        if (frame.middle === index) state = frame.phase === "found" ? "good" : "hot";
+                        else if (index < frame.low || index > frame.high) state = "dead";
+                        return { label: value, state };
                     })}
-                </div>
+                />
                 <p className="panel-status">
                     <strong key={remaining} className="tick">
                         {status}
@@ -237,6 +236,8 @@ function Side({ input, frame, frames, frameIndex, panel }: SimulationProps<Input
 }
 
 const DEFAULT_INPUT: Input = { values: [4, 9, 15, 21, 28, 34, 42, 51, 60], target: 34 };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "binary-search");
 
 export const binarySearch: Lesson<Input, Frame> = {
     id: "binary-search",
@@ -280,7 +281,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             title: "Look in the middle",
             short: "Middle",
             kind: "step",
-            frame: 1,
+            frame: at(frame => frame.phase === "look"),
             body: (
                 <p>
                     Take the middle block, index 4. It holds <strong>28</strong>. That is not 34,
@@ -293,7 +294,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             panel: "space",
             short: "Drop left",
             kind: "step",
-            frame: 2,
+            frame: at(frame => frame.phase === "go-right"),
             body: (
                 <p>
                     Everything left of 28 is even smaller, so 34 cannot be there. Move{" "}
@@ -306,7 +307,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             title: "Middle again",
             short: "Middle again",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.phase === "look" && frame.looks === 2),
             body: (
                 <p>
                     Four blocks remain. Their middle is index 6, holding <strong>42</strong>. Now
@@ -318,7 +319,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             title: "Drop the right half",
             short: "Drop right",
             kind: "step",
-            frame: 4,
+            frame: at(frame => frame.phase === "go-left"),
             body: (
                 <p>
                     Everything right of 42 is bigger still. Move <code>high</code> below the middle.
@@ -331,7 +332,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             panel: "space",
             short: "Found",
             kind: "result",
-            frame: 6,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     The middle of the last range is index 5, and it holds <strong>34</strong>. Three
@@ -344,7 +345,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             panel: "stretch",
             short: "Why fast",
             kind: "cost",
-            frame: 6,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     Each look halves the range, so the number of looks grows with log₂ n. A billion

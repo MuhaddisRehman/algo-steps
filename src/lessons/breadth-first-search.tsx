@@ -1,10 +1,13 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
+import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 import { FloorText } from "../components/iso/floor-text";
 
@@ -191,40 +194,39 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                 badge={`${frame.queue.length} queued`}
                 isHighlighted={panel === "queue"}
             >
-                <div className="cells">
-                    {frame.queue.length === 0 ? <span className="cell is-dead">empty</span> : null}
-                    {frame.queue.map((node, index) => (
-                        <span
-                            key={node}
-                            className={`cell ${index === frame.queue.length - 1 && frame.phase === "discover" ? "is-hot" : "is-live"}`}
-                        >
-                            {node}
-                        </span>
-                    ))}
-                </div>
+                <CellRow
+                    cells={frame.queue.map((node, index) => ({
+                        key: node,
+                        label: node,
+                        state:
+                            index === frame.queue.length - 1 && frame.phase === "discover"
+                                ? "hot"
+                                : "live",
+                    }))}
+                    emptyLabel="empty"
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     Front → back. Visited so far: {frame.visited.join(" → ") || "none"}
                 </p>
             </SidePanel>
             <SidePanel title="Hops from A" isHighlighted={panel === "distance"}>
                 {NODES.map(node => (
-                    <div
+                    <StatRow
                         key={node}
-                        className={`stat-row${frame.edge?.[1] === node ? " is-active" : ""}`}
-                    >
-                        <span>
-                            {node}
-                            <small>{frame.parent[node] ? `via ${frame.parent[node]}` : ""}</small>
-                        </span>
-                        <span className="stat-value">
-                            {node in frame.distance ? frame.distance[node] : "–"}
-                        </span>
-                    </div>
+                        label={node}
+                        hint={frame.parent[node] ? `via ${frame.parent[node]}` : ""}
+                        value={node in frame.distance ? frame.distance[node] : "–"}
+                        isActive={frame.edge?.[1] === node}
+                    />
                 ))}
             </SidePanel>
         </>
     );
 }
+
+const DEFAULT_INPUT: Input = { start: "A" };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "breadth-first-search");
 
 export const breadthFirstSearch: Lesson<Input, Frame> = {
     id: "breadth-first-search",
@@ -238,7 +240,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         "                dist[next] = dist[node] + 1",
         "                queue.push_back(next)",
     ],
-    input: { start: "A" },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -258,7 +260,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             title: "Take from the front",
             short: "Visit A",
             kind: "step",
-            frame: 1,
+            frame: at(frame => frame.phase === "visit"),
             body: <p>The queue holds only A. Take it from the front and look at its roads.</p>,
         },
         {
@@ -266,7 +268,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             panel: "queue",
             short: "Neighbours",
             kind: "step",
-            frame: 3,
+            frame: at(frame => frame.edge?.[1] === "C"),
             body: (
                 <p>
                     B and C have not been seen yet. Give them distance 1 and add them to the{" "}
@@ -282,7 +284,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             title: "First in, first out",
             short: "FIFO",
             kind: "step",
-            frame: 6,
+            frame: at(frame => frame.edge?.[1] === "E"),
             body: (
                 <p>
                     B leaves the queue next, because it came in first. Its new neighbours D and E
@@ -294,7 +296,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             title: "Layer by layer",
             short: "Layers",
             kind: "step",
-            frame: 10,
+            frame: at(frame => frame.edge?.[1] === "G"),
             body: (
                 <p>
                     Every distance-1 node is visited before any distance-2 node. G is found from D
@@ -307,7 +309,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             panel: "distance",
             short: "Done",
             kind: "result",
-            frame: 14,
+            frame: TOUR.length - 1,
             body: (
                 <p>
                     The queue is empty. Each distance is the fewest roads from A, and the orange

@@ -1,10 +1,15 @@
 import type { Lesson, SimulationProps } from "./types";
+import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
+import { countLabel } from "../lib/count-label";
+import { CellRow } from "../components/cell-row";
+import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 
@@ -173,19 +178,16 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title="The same heap as an array"
-                badge={`${frame.swaps} swaps`}
+                badge={countLabel(frame.swaps, "swap")}
                 isHighlighted={panel === "array"}
             >
-                <div className="cells">
-                    {frame.heap.map((value, index) => (
-                        <span
-                            key={index}
-                            className={`cell ${frame.pair?.includes(index) ? "is-hot" : index === 0 ? "is-live" : ""}`}
-                        >
-                            {value}
-                        </span>
-                    ))}
-                </div>
+                <CellRow
+                    cells={frame.heap.map((value, index) => {
+                        let state: CellState | null = index === 0 ? "live" : null;
+                        if (frame.pair?.includes(index)) state = "hot";
+                        return { label: value, state };
+                    })}
+                />
                 <p className="muted" style={{ marginTop: 8 }}>
                     Children of slot i live at 2i + 1 and 2i + 2. No pointers needed.
                 </p>
@@ -196,13 +198,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     ["Push", "climb at most the height", "O(log n)"],
                     ["Pop", "sink at most the height", "O(log n)"],
                 ].map(([name, detail, cost]) => (
-                    <div className="stat-row" key={name}>
-                        <span>
-                            {name}
-                            <small>{detail}</small>
-                        </span>
-                        <span className="stat-value">{cost}</span>
-                    </div>
+                    <StatRow key={name} label={name} hint={detail} value={cost} />
                 ))}
             </SidePanel>
         </>
@@ -220,6 +216,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     done: [9],
 };
 
+const DEFAULT_INPUT: Input = { pushes: [8, 5, 9, 3, 7] };
+const TOUR = makeFrames(DEFAULT_INPUT);
+const at = frameFinder(TOUR, "binary-heaps");
+
 export const binaryHeaps: Lesson<Input, Frame> = {
     id: "binary-heaps",
     pseudocode: [
@@ -233,7 +233,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
         "    move the last leaf to the root",
         "    swap it down with its smaller child until in order",
     ],
-    input: { pushes: [8, 5, 9, 3, 7] },
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
@@ -252,7 +252,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "Parents are never bigger",
             short: "The rule",
             kind: "concept",
-            frame: 6,
+            frame: at(frame => frame.phase === "settled" && frame.swaps === 1),
             body: (
                 <p>
                     In a min-heap every parent is at most its children, so the root at the top is
@@ -264,7 +264,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "Push: add as the last leaf",
             short: "Append",
             kind: "step",
-            frame: 10,
+            frame: at(frame => frame.phase === "append" && frame.pair?.[0] === 3),
             panel: "array",
             body: (
                 <p>
@@ -277,7 +277,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "Climb while smaller",
             short: "Sift up",
             kind: "step",
-            frame: 12,
+            frame: at(frame => frame.phase === "swap" && frame.swaps === 2),
             body: (
                 <p>
                     3 is smaller than its parent 8, so they swap. It then compares with its new
@@ -289,7 +289,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "A new root",
             short: "Settled",
             kind: "result",
-            frame: 15,
+            frame: at(frame => frame.phase === "settled" && frame.swaps === 3),
             body: (
                 <p>
                     3 reached the top. It climbed two levels, and never more than the height of the
@@ -301,14 +301,14 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "Pop: take the root",
             short: "Pop",
             kind: "step",
-            frame: 19,
+            frame: at(frame => frame.phase === "take"),
             body: <p>The smallest item, 3, leaves. The hole at the top has to be filled.</p>,
         },
         {
             title: "Last leaf to the top, then sink",
             short: "Sift down",
             kind: "step",
-            frame: 22,
+            frame: at(frame => frame.phase === "swap" && frame.removed !== null),
             body: (
                 <p>
                     7, the last leaf, moves to the root. It is bigger than its smaller child 5, so
@@ -320,7 +320,7 @@ export const binaryHeaps: Lesson<Input, Frame> = {
             title: "Log n either way",
             short: "Cost",
             kind: "cost",
-            frame: 24,
+            frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>
