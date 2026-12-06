@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { ToastState } from "./components/toast";
+
 import { Toast } from "./components/toast";
 import { useTheme } from "./lib/use-theme";
 import { Finder } from "./components/finder";
@@ -23,7 +25,7 @@ export function App() {
     const languageState = useLanguageState();
     const [isFinderOpen, setIsFinderOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [toast, setToast] = useState<string | null>(null);
+    const [toast, setToast] = useState<ToastState>({ message: "", serial: 0, isOn: false });
     const toastTimer = useRef<number>(undefined);
 
     const lesson = findLesson(first);
@@ -34,9 +36,10 @@ export function App() {
     useEffect(() => setIsSidebarOpen(false), [lesson.id]);
 
     useEffect(() => {
-        remember(lesson.id);
         document.title = `${lesson.title} · AlgoSteps`;
-    }, [lesson.id, lesson.title, remember]);
+    }, [lesson.title]);
+
+    useEffect(() => remember(lesson.id, stepIndex), [lesson.id, stepIndex, remember]);
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
@@ -50,9 +53,17 @@ export function App() {
     }, []);
 
     const showToast = useCallback((message: string) => {
-        setToast(message);
+        // serial counts repeat calls while the toast is still showing
+        setToast(previous => ({
+            message,
+            serial: previous.isOn ? previous.serial + 1 : 1,
+            isOn: true,
+        }));
         window.clearTimeout(toastTimer.current);
-        toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
+        toastTimer.current = window.setTimeout(
+            () => setToast(previous => ({ ...previous, isOn: false })),
+            TOAST_MS
+        );
     }, []);
 
     return (
@@ -90,9 +101,14 @@ export function App() {
                     )}
                 </div>
                 <div className="scrim" onClick={() => setIsSidebarOpen(false)} />
-                <Toast message={toast} />
+                <Toast toast={toast} />
                 {isFinderOpen ? (
-                    <Finder recent={recent} onClose={() => setIsFinderOpen(false)} />
+                    <Finder
+                        recent={recent}
+                        currentLessonId={lesson.id}
+                        completed={completed}
+                        onClose={() => setIsFinderOpen(false)}
+                    />
                 ) : null}
             </div>
         </LanguageContext.Provider>

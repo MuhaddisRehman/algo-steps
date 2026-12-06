@@ -7,4 +7,5 @@
 @import "./sidebar.css";
 @import "./lesson.css";
 @import "./rail.css";
-@import "./global.css";
+@import "./overlays.css";
+@import "./scene.css";

@@ -1,16 +1,33 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import type { CourseLesson } from "../lessons";
+import type { RecentLesson } from "../lib/use-recent-lessons";
 
 import { navigate } from "../lib/use-hash-route";
 import { useLanguage } from "../lib/use-language";
 import { COURSE, TOTAL_STEPS } from "../lessons";
 import { CHAPTERS } from "../lessons/catalogue";
-import { FileIcon, SearchIcon } from "./icons";
+import { FileIcon, CheckIcon, SearchIcon } from "./icons";
 
-type FinderProps = { recent: string[]; onClose: () => void };
+type FinderProps = {
+    recent: RecentLesson[];
+    currentLessonId: string;
+    completed: string[];
+    onClose: () => void;
+};
 
-type Group = { title: string; lessons: CourseLesson[] };
+type Row = {
+    lesson: CourseLesson;
+    /** Step to open, starting at 0. */
+    step: number;
+    /** Second line; defaults to the lesson subtitle. */
+    sub?: string;
+    showChapter: boolean;
+};
+
+type Group = { title: string; aside: string; rows: Row[] };
+
+const MAX_RECENT = 3;
 
 function Highlight({ text, needle }: { text: string; needle: string }) {
     if (!needle) return <>{text}</>;
@@ -25,41 +42,68 @@ function Highlight({ text, needle }: { text: string; needle: string }) {
     );
 }
 
+/** Title hits first, then subtitle hits, then lessons where only a step title matches. */
+function search(needle: string, stepLabel: string): Row[] {
+    const scored = COURSE.flatMap(lesson => {
+        const titleAt = lesson.title.toLowerCase().indexOf(needle);
+        if (titleAt >= 0) return [{ score: titleAt, row: { lesson, step: 0, showChapter: true } }];
+        if (lesson.subtitle.toLowerCase().includes(needle))
+            return [{ score: 100, row: { lesson, step: 0, showChapter: true } }];
+        const steps = lesson.module?.steps ?? [];
+        const stepIndex = steps.findIndex(step => step.title.toLowerCase().includes(needle));
+        if (stepIndex < 0) return [];
+        const sub = `${stepLabel} ${stepIndex + 1}: ${steps[stepIndex].title}`;
+        return [{ score: 200, row: { lesson, step: stepIndex, sub, showChapter: true } }];
+    });
+    return scored.sort((left, right) => left.score - right.score).map(item => item.row);
+}
+
 /** The Ctrl+K lesson finder. */
-export function Finder({ recent, onClose }: FinderProps) {
+export function Finder({ recent, currentLessonId, completed, onClose }: FinderProps) {
     const { t } = useLanguage();
     const [query, setQuery] = useState("");
     const [active, setActive] = useState(0);
-    const list = useRef<HTMLDivElement>(null);
+    const list = useRef<HTMLUListElement>(null);
     const needle = query.trim().toLowerCase();
 
     const groups = useMemo<Group[]>(() => {
         if (needle) {
-            const hits = COURSE.filter(lesson =>
-                `${lesson.title} ${lesson.subtitle} ${lesson.chapter.title}`
-                    .toLowerCase()
-                    .includes(needle)
-            );
-            return hits.length > 0 ? [{ title: t("results"), lessons: hits }] : [];
+            const rows = search(needle, t("stepShort"));
+            return rows.length > 0 ? [{ title: t("results"), aside: `${rows.length}`, rows }] : [];
         }
-        const recentLessons = recent
-            .map(id => COURSE.find(lesson => lesson.id === id))
-            .filter((lesson): lesson is CourseLesson => Boolean(lesson));
-        const byChapter = CHAPTERS.map(chapter => ({
-            title: `${chapter.number} · ${chapter.title}`,
-            lessons: COURSE.filter(lesson => lesson.chapterId === chapter.id),
-        }));
-        return recentLessons.length > 0
-            ? [{ title: t("recent"), lessons: recentLessons }, ...byChapter]
+        const recentRows = recent
+            .filter(item => item.lessonId !== currentLessonId)
+            .slice(0, MAX_RECENT)
+            .flatMap(item => {
+                const lesson = COURSE.find(entry => entry.id === item.lessonId);
+                const step = lesson?.module?.steps[item.step];
+                if (!lesson || !step) return [];
+                const sub = t("continueAt", { index: item.step + 1, title: step.title });
+                return [{ lesson, step: item.step, sub, showChapter: true }];
+            });
+        const byChapter = CHAPTERS.map(chapter => {
+            const lessons = COURSE.filter(lesson => lesson.chapterId === chapter.id);
+            const done = lessons.filter(lesson => completed.includes(lesson.id)).length;
+            return {
+                title: `${chapter.number} · ${chapter.title}`,
+                aside: t("chapterDone", { done, total: lessons.length }),
+                rows: lessons.map(lesson => ({ lesson, step: 0, showChapter: false })),
+            };
+        });
+        return recentRows.length > 0
+            ? [
+                  { title: t("recent"), aside: `${recentRows.length}`, rows: recentRows },
+                  ...byChapter,
+              ]
             : byChapter;
-    }, [needle, recent, t]);
+    }, [needle, recent, currentLessonId, completed, t]);
 
-    const flat = groups.flatMap(group => group.lessons);
+    const flat = groups.flatMap(group => group.rows);
     const safeActive = Math.min(active, Math.max(flat.length - 1, 0));
 
-    const open = (lesson: CourseLesson | undefined) => {
-        if (!lesson) return;
-        navigate(`${lesson.id}/1`);
+    const open = (row: Row | undefined) => {
+        if (!row) return;
+        navigate(`${row.lesson.id}/${row.step + 1}`);
         onClose();
     };
 
@@ -72,18 +116,19 @@ export function Finder({ recent, onClose }: FinderProps) {
     let rowIndex = -1;
 
     return (
-        <div className="finder-backdrop" onPointerDown={onClose}>
+        <div className="finder" onPointerDown={onClose}>
             <div
-                className="finder pop-in"
+                className="finder-panel"
                 role="dialog"
                 aria-modal="true"
                 aria-label={t("searchPlaceholder")}
                 onPointerDown={event => event.stopPropagation()}
             >
-                <label className="finder-input">
-                    <SearchIcon size={17} />
+                <label className="finder-field">
+                    <SearchIcon strokeWidth={2.1} />
                     <input
                         autoFocus
+                        type="search"
                         value={query}
                         placeholder={t("searchPlaceholder")}
                         onChange={event => {
@@ -103,56 +148,104 @@ export function Finder({ recent, onClose }: FinderProps) {
                             if (event.key === "Escape") onClose();
                         }}
                     />
-                    <kbd>Esc</kbd>
+                    <kbd>esc</kbd>
                 </label>
-                <div className="finder-list" ref={list}>
-                    {groups.length === 0 ? <p className="finder-empty">{t("noResults")}</p> : null}
-                    {groups.map(group => (
-                        <Fragment key={group.title}>
-                            <div className="finder-group">{group.title}</div>
-                            {group.lessons.map(lesson => {
-                                rowIndex += 1;
-                                const index = rowIndex;
-                                return (
-                                    <button
-                                        key={`${group.title}-${lesson.id}`}
-                                        data-index={index}
-                                        className={`finder-row${index === safeActive ? " is-active" : ""}${lesson.module ? "" : " is-soon"}`}
-                                        onPointerMove={() => setActive(index)}
-                                        onClick={() => open(lesson)}
-                                    >
-                                        <FileIcon size={15} />
-                                        <span className="finder-text">
-                                            <b>
-                                                <Highlight text={lesson.title} needle={needle} />
-                                            </b>
-                                            <small>
-                                                <Highlight text={lesson.subtitle} needle={needle} />
-                                            </small>
-                                        </span>
-                                        <span className="finder-meta">
-                                            {lesson.module
-                                                ? t("stepsCount", { count: lesson.stepCount })
-                                                : t("soon")}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </Fragment>
-                    ))}
-                </div>
-                <div className="finder-foot">
+                {groups.length === 0 ? (
+                    <div className="finder-empty">
+                        <b>{t("noResults")}</b>
+                    </div>
+                ) : (
+                    <ul className="finder-list" ref={list}>
+                        {groups.map(group => (
+                            <Fragment key={group.title}>
+                                <li className="finder-section">
+                                    <span>{group.title}</span>
+                                    <span>{group.aside}</span>
+                                </li>
+                                {group.rows.map(row => {
+                                    rowIndex += 1;
+                                    const index = rowIndex;
+                                    const { lesson } = row;
+                                    const isDone = completed.includes(lesson.id);
+                                    return (
+                                        <li key={`${group.title}-${lesson.id}`}>
+                                            <a
+                                                href={`#/${lesson.id}/${row.step + 1}`}
+                                                data-index={index}
+                                                className={`finder-row${index === safeActive ? " is-selected" : ""}${lesson.module ? "" : " is-soon"}`}
+                                                onPointerMove={() => setActive(index)}
+                                                onClick={event => {
+                                                    event.preventDefault();
+                                                    open(row);
+                                                }}
+                                            >
+                                                <span
+                                                    className={`finder-tile${isDone ? " is-done" : ""}`}
+                                                >
+                                                    <FileIcon strokeWidth={1.8} />
+                                                </span>
+                                                <span className="finder-text">
+                                                    <span className="finder-title">
+                                                        <b>
+                                                            <Highlight
+                                                                text={lesson.title}
+                                                                needle={needle}
+                                                            />
+                                                        </b>
+                                                        {row.showChapter ? (
+                                                            <small>
+                                                                {lesson.chapter.number} ·{" "}
+                                                                {lesson.chapter.title}
+                                                            </small>
+                                                        ) : null}
+                                                    </span>
+                                                    <span className="finder-sub">
+                                                        <Highlight
+                                                            text={row.sub ?? lesson.subtitle}
+                                                            needle={needle}
+                                                        />
+                                                    </span>
+                                                </span>
+                                                {isDone ? (
+                                                    <span className="finder-done">
+                                                        <CheckIcon strokeWidth={3.2} />
+                                                    </span>
+                                                ) : null}
+                                                <span className="finder-meta">
+                                                    {lesson.module
+                                                        ? t("stepsCount", {
+                                                              count: lesson.stepCount,
+                                                          })
+                                                        : t("soon")}
+                                                </span>
+                                                <kbd className="finder-enter">↵</kbd>
+                                            </a>
+                                        </li>
+                                    );
+                                })}
+                            </Fragment>
+                        ))}
+                    </ul>
+                )}
+                <footer className="finder-foot">
                     <span>
                         <kbd>↑</kbd>
-                        <kbd>↓</kbd> {t("move")}
-                        <kbd>↵</kbd> {t("open")}
-                        <kbd>Esc</kbd> {t("close")}
+                        <kbd>↓</kbd>
+                        {t("move")}
                     </span>
                     <span>
+                        <kbd>↵</kbd>
+                        {t("open")}
+                    </span>
+                    <span>
+                        <kbd>esc</kbd>
+                        {t("close")}
+                    </span>
+                    <span className="finder-count">
                         {t("lessonsCount", { count: COURSE.length })} ·{" "}
                         {t("stepsCount", { count: TOTAL_STEPS })}
                     </span>
-                </div>
+                </footer>
             </div>
         </div>
     );
