@@ -13,13 +13,15 @@ import {
     SheetIcon,
     SunIcon,
     TrophyIcon,
+    XLogoIcon,
+    BrandGlyph,
 } from "./icons";
 
 const SOON_TABS: { key: MessageKey; icon: ReactNode }[] = [
-    { key: "practice", icon: <CodeIcon size={15} /> },
-    { key: "cheatsheets", icon: <SheetIcon size={15} /> },
-    { key: "challenges", icon: <TrophyIcon size={15} /> },
-    { key: "progress", icon: <ChartIcon size={15} /> },
+    { key: "practice", icon: <CodeIcon /> },
+    { key: "cheatsheets", icon: <SheetIcon /> },
+    { key: "challenges", icon: <TrophyIcon /> },
+    { key: "progress", icon: <ChartIcon /> },
 ];
 
 type TopBarProps = {
@@ -44,23 +46,25 @@ export function TopBar({
     return (
         <header className="top-bar">
             <button
-                className="icon-button"
+                className="tool-button is-square top-bar-menu"
                 aria-label={t("courseContents")}
                 aria-expanded={isSidebarOpen}
                 title={t("courseContents")}
                 onClick={onToggleSidebar}
             >
-                <MenuIcon size={17} />
+                <MenuIcon />
             </button>
             <a className="brand" href="#/">
-                <img src="/favicon.svg" width={22} height={22} alt="" />
-                <span className="brand-text">
-                    Algo<span className="brand-badge">Steps</span>
+                <span className="brand-mark">
+                    <BrandGlyph />
+                </span>
+                <span className="brand-name">
+                    Algo <mark>Steps</mark>
                 </span>
             </a>
             <nav className="top-tabs" aria-label="Sections">
                 <a className="top-tab" href="#/" aria-current="page">
-                    <BookIcon size={15} />
+                    <BookIcon />
                     <span>{t("learn")}</span>
                 </a>
                 {SOON_TABS.map(tab => (
@@ -74,28 +78,37 @@ export function TopBar({
                     </button>
                 ))}
             </nav>
-            <div className="top-bar-right">
+            <div className="top-bar-tools">
                 <button className="search-button" onClick={onOpenFinder}>
-                    <SearchIcon size={15} />
+                    <SearchIcon strokeWidth={2.1} />
                     <span className="search-label">{t("searchButton")}</span>
                     <kbd>Ctrl K</kbd>
                 </button>
                 <LanguageMenu />
                 <button
-                    className="icon-button"
+                    className="tool-button is-square"
                     onClick={onToggleTheme}
                     aria-label={t("toggleTheme")}
                     title={t("toggleTheme")}
                 >
-                    {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+                    {theme === "dark" ? <SunIcon strokeWidth={2} /> : <MoonIcon strokeWidth={2} />}
                 </button>
                 <a
                     className="credit"
                     href="https://x.com/DilumSanjaya"
                     target="_blank"
                     rel="noreferrer"
+                    aria-label={`${t("designedBy")} @DilumSanjaya`}
                 >
-                    {t("designedBy")} <b>@DilumSanjaya</b>
+                    <span className="credit-mark">
+                        <XLogoIcon />
+                    </span>
+                    <span className="credit-text">
+                        <small>{t("designedBy")}</small>
+                        <b>
+                            <mark>@DilumSanjaya</mark>
+                        </b>
+                    </span>
                 </a>
             </div>
         </header>

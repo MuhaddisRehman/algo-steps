@@ -2,17 +2,24 @@
 
 import type { ReactNode } from "react";
 
-type IconProps = { size?: number };
+type IconProps = { size?: number; className?: string; strokeWidth?: number };
 
-function Svg({ size = 16, children }: IconProps & { children: ReactNode }) {
+/** With no size the icon is 1.25em square, so the surrounding font-size sets it. */
+function Svg({
+    size,
+    className,
+    strokeWidth = 1.9,
+    children,
+}: IconProps & { children: ReactNode }) {
     return (
         <svg
-            width={size}
-            height={size}
+            className={className ? `icon ${className}` : "icon"}
+            width={size ?? "1.25em"}
+            height={size ?? "1.25em"}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -22,10 +29,35 @@ function Svg({ size = 16, children }: IconProps & { children: ReactNode }) {
     );
 }
 
+/** The X (Twitter) logo, filled. */
+export const XLogoIcon = ({ size }: IconProps) => (
+    <svg width={size ?? "1em"} height={size ?? "1em"} viewBox="0 0 24 24" aria-hidden="true">
+        <path
+            fill="currentColor"
+            d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"
+        />
+    </svg>
+);
+
+/** AlgoSteps mark: a small staircase of three steps, the top one coral. */
+export const BrandGlyph = () => (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path
+            d="M2 15.5h14M2 15.5v-4h4.5v-4H11v-4h5v12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+        />
+        <rect x="11" y="3.5" width="5" height="4" rx="0.6" fill="#e8694e" />
+    </svg>
+);
+
 export const BookIcon = (props: IconProps) => (
     <Svg {...props}>
-        <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
-        <path d="M4 21V5M8 7h7" />
+        <path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7Z" />
+        <path d="M12 6.5V20" />
     </Svg>
 );
 

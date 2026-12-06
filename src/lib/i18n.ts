@@ -119,7 +119,7 @@ const EN: Messages = {
     next: "Next: {title}",
     nextLesson: "Next lesson: {title}",
     pseudocode: "Pseudocode",
-    designedBy: "design by",
+    designedBy: "designed by",
     recent: "Recent",
     results: "Results",
     stepsCount: "{count} steps",

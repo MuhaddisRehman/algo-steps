@@ -1,0 +1,167 @@
+/* Design tokens. Values measured from the original site so colours, radii and shadows match. */
+
+:root {
+    color-scheme: light;
+    --page: #f7f4ee;
+    --paper: #f7f4ee;
+    --paper-raised: #f9f7f2;
+    --paper-sunk: #e9e3da;
+    --paper-sunk-strong: #e1dbd2;
+    --line: #dfdbd2;
+    --line-soft: #e7e3db;
+    --line-strong: #cfc9bf;
+    --ink: #2a2b2f;
+    --ink-2: #434247;
+    --ink-3: #77746f;
+    --ink-4: #a5a19a;
+    --coral: #e2705a;
+    --coral-deep: #d6624b;
+    --coral-300: #f3bcae;
+    --coral-200: #f7cec0;
+    --coral-100: #fae0d6;
+    --coral-50: #fcece5;
+    --coral-ink: #7c2717;
+    --code-bg: #2d2e32;
+    --code-fg: #e9e6e0;
+    --code-dim: #a3a7b8;
+    --code-gutter: #7c7e87;
+    --code-kw: #f08a6d;
+    --shadow-card: 0 1px 0 #ffffffbf inset, 0 1px 2px #4a3a280a, 0 6px 14px -8px #4a3a281f;
+    --shadow-ctl: 0 1px 0 #fffc inset, 0 1px 2px #4a3a280d;
+    --shadow-coral: 0 1px 0 #ffffff38 inset, 0 1px 2px #a03c2847, 0 4px 10px -4px #d45f4873;
+    --shadow-pop: 0 1px 0 #ffffffbf inset, 0 2px 4px #4a3a280f, 0 30px 60px -22px #4a3a2873;
+    --hover: #2b2c300d;
+    --veil: #e9e3da9e;
+    --stage: var(--paper-raised);
+    --grid-line: #d2cabd;
+    --on-coral: #fff;
+    --mark: var(--coral-200);
+    --mark-ink: inherit;
+    --brand-tile: var(--ink);
+    --brand-line: var(--paper);
+    --grain: 0.55;
+    --grain-blend: multiply;
+
+    --r-card: 14px;
+    --r-ctl: 8px;
+    --r-chip: 7px;
+    --font-sans:
+        "Inter Variable", "Inter", var(--script-fonts, ui-sans-serif), ui-sans-serif, system-ui,
+        -apple-system, "Segoe UI", sans-serif;
+    --font-mono:
+        "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas,
+        var(--script-fonts, monospace), monospace;
+
+    /* older names used by the lesson scenes and panels */
+    --bg: var(--page);
+    --panel: var(--paper);
+    --panel-raised: var(--paper-raised);
+    --text: var(--ink);
+    --text-muted: var(--ink-3);
+    --accent: var(--coral);
+    --accent-soft: var(--coral-100);
+    --accent-line: var(--coral-300);
+    --good: #3f9e68;
+    --good-soft: rgba(63, 158, 104, 0.14);
+    --warn: #c98a1c;
+    --warn-soft: rgba(201, 138, 28, 0.14);
+    --info: #3f7fd6;
+    --info-soft: rgba(63, 127, 214, 0.12);
+    --radius: var(--r-ctl);
+    --font: var(--font-sans);
+    --mono: var(--font-mono);
+
+    /* isometric blocks (light) */
+    --block-top: #ffffff;
+    --block-left: #3a3d44;
+    --block-right: #e0573a;
+    --block-stripe: #f7d7cd;
+    --block-edge: #1d1e22;
+    --block-text: #1b1c20;
+    --block-text-on-dark: #ece7df;
+    --floor-line: var(--grid-line);
+    --block-tint: #f6b7a6;
+    --block-faded-top: rgba(190, 186, 180, 0.55);
+    --block-faded-side: rgba(160, 156, 150, 0.35);
+    --block-faded-edge: rgba(120, 116, 110, 0.5);
+    --block-faded-text: rgba(30, 31, 35, 0.6);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0c0e;
+    --paper: #141518;
+    --paper-raised: #1a1b1f;
+    --paper-sunk: #24262b;
+    --paper-sunk-strong: #2e3036;
+    --line: #26282d;
+    --line-soft: #1f2125;
+    --line-strong: #383b42;
+    --ink: #f2f0eb;
+    --ink-2: #c8c5bf;
+    --ink-3: #908d87;
+    --ink-4: #66645f;
+    --coral: #e8694e;
+    --coral-deep: #f07a5f;
+    --coral-300: #94402e;
+    --coral-200: #6e2f21;
+    --coral-100: #4c2219;
+    --coral-50: #271612;
+    --coral-ink: #f6ab98;
+    --code-bg: #101114;
+    --code-dim: #9da1b0;
+    --code-gutter: #6c6e77;
+    --shadow-card: 0 1px 0 #ffffff09 inset, 0 10px 24px -14px #000000b3;
+    --shadow-ctl: 0 1px 0 #ffffff0d inset, 0 1px 2px #0006;
+    --shadow-coral: 0 1px 0 #ffffff2e inset, 0 1px 2px #00000080, 0 6px 16px -6px #e8694e80;
+    --shadow-pop: 0 1px 0 #ffffff0d inset, 0 0 0 1px #00000080, 0 30px 70px -20px #000000d9;
+    --hover: #ffffff0f;
+    --veil: #060708a8;
+    --stage: #0f1012;
+    --grid-line: #212327;
+    --mark: var(--coral);
+    --mark-ink: #1c0d09;
+    --brand-tile: #202226;
+    --brand-line: #f2f0eb;
+    --grain: 0.22;
+    --grain-blend: soft-light;
+
+    --good: #57c785;
+    --good-soft: rgba(87, 199, 133, 0.14);
+    --warn: #f0b44c;
+    --warn-soft: rgba(240, 180, 76, 0.14);
+    --info: #6aa8ff;
+    --info-soft: rgba(106, 168, 255, 0.14);
+
+    --block-top: #ece7df;
+    --block-left: #2a2c31;
+    --block-right: #f2694b;
+    --block-stripe: #f6d3c8;
+    --block-edge: #101114;
+    --block-tint: #f4ad9b;
+    --block-faded-top: rgba(150, 152, 158, 0.42);
+    --block-faded-side: rgba(110, 112, 118, 0.3);
+    --block-faded-edge: rgba(150, 152, 158, 0.55);
+}
+
+:root:lang(zh-Hans) {
+    --script-fonts: "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC";
+}
+:root:lang(zh-Hant) {
+    --script-fonts: "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", "Noto Sans CJK TC";
+}
+:root:lang(ja) {
+    --script-fonts: "Hiragino Sans", "Yu Gothic UI", "Meiryo UI", "Noto Sans JP";
+}
+:root:lang(ko) {
+    --script-fonts: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR";
+}
+:root:lang(hi) {
+    --script-fonts: "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari";
+}
+:root:lang(ar) {
+    --script-fonts: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma;
+}
+:root:lang(he) {
+    --script-fonts: "SF Hebrew", "Arial Hebrew", "Segoe UI", "Noto Sans Hebrew", Arial;
+}

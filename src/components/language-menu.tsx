@@ -29,15 +29,15 @@ export function LanguageMenu() {
     return (
         <div className="language" ref={root}>
             <button
-                className="pill-button"
+                className="tool-button language-trigger"
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
                 aria-label={`${t("language")}: ${current.native}`}
                 onClick={() => setIsOpen(open => !open)}
             >
-                <GlobeIcon size={15} />
-                {current.badge}
-                <ChevronDownIcon size={13} />
+                <GlobeIcon strokeWidth={2} />
+                <span>{current.badge}</span>
+                <ChevronDownIcon className="tool-caret" strokeWidth={2.4} />
             </button>
             {isOpen ? (
                 <div className="language-menu pop-in" role="menu">
