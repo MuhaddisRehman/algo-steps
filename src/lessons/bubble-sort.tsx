@@ -1,10 +1,11 @@
 import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
-import { FloorText } from "../components/iso/floor-text";
+import { Shelf, SHELF } from "../components/iso/shelf";
 
 type Input = { values: number[] };
 
@@ -76,51 +77,63 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     const view = viewFor(
         [
             {
-                x: -0.3,
-                y: -0.3,
+                x: -SHELF.margin,
+                y: SHELF.back - 1,
                 z: 0,
-                w: count * GAP + 0.4,
-                d: 1.6,
-                h: tallest * HEIGHT_PER_UNIT + 1.6,
+                w: count * GAP + 0.8,
+                d: 4.4,
+                h: tallest * HEIGHT_PER_UNIT + 1.8,
             },
         ],
         50,
         30
     );
     const positions = new Map(frame.items.map((item, index) => [item.id, index]));
+    // Draw the block that steps out in front last, so nothing covers it.
+    const drawOrder = [...frame.items].sort((left, right) => {
+        const isStepping = (item: Item) =>
+            frame.phase === "swap" &&
+            frame.pair !== null &&
+            positions.get(item.id) === frame.pair + 1
+                ? 1
+                : 0;
+        return isStepping(left) - isStepping(right);
+    });
 
     return (
         <Stage view={view} label="Bubble sort" caption={`Pass ${frame.pass}`}>
-            <Block x={-0.3} y={-0.3} w={count * GAP + 0.4} d={1.6} h={0.3} tone="dark" />
-            {frame.items.map(item => {
+            <Shelf count={count} gap={GAP} range={null} />
+            {drawOrder.map(item => {
                 const index = positions.get(item.id) ?? 0;
                 const isInPair =
                     frame.pair !== null && (index === frame.pair || index === frame.pair + 1);
                 const isSorted = index >= frame.sortedFrom;
-                let tone: "plain" | "hot" | "good" = "plain";
+                // During a swap the block moving right steps out in front of the other one.
+                const isSteppingOut =
+                    frame.phase === "swap" && frame.pair !== null && index === frame.pair + 1;
+                let tone: BlockTone = "plain";
                 if (isSorted) tone = "good";
-                if (isInPair) tone = "hot";
+                if (isInPair) tone = frame.phase === "swap" ? "hot" : "tint";
                 return (
                     <Block
                         key={item.id}
                         x={index * GAP}
-                        y={0}
-                        z={0.3}
+                        y={isSteppingOut ? 0.75 : 0}
+                        z={SHELF.height + (isInPair ? 0.3 : 0) + (isSteppingOut ? 0.6 : 0)}
                         h={item.value * HEIGHT_PER_UNIT}
                         label={item.value}
                         tone={tone}
+                        enterDelay={item.id * 50}
                     />
                 );
             })}
-            {frame.items.map((_, index) => (
-                <FloorText key={index} at={[index * GAP + 0.5, 2, 0]} text={String(index)} />
-            ))}
             {frame.pair !== null ? (
                 <Tag
                     at={[
                         frame.pair * GAP + GAP / 2 + 0.5,
                         0.5,
-                        0.3 +
+                        SHELF.height +
+                            0.3 +
                             Math.max(
                                 frame.items[frame.pair].value,
                                 frame.items[frame.pair + 1].value
@@ -128,7 +141,7 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
                                 HEIGHT_PER_UNIT,
                     ]}
                     text={pairLabel(frame)}
-                    offset={[0, -48]}
+                    offset={[0, -56]}
                     isAccent
                 />
             ) : null}

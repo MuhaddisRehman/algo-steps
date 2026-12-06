@@ -17,7 +17,7 @@ type PseudocodePanelProps = { lines: string[]; activeLines: number[] };
 
 export function PseudocodePanel({ lines, activeLines }: PseudocodePanelProps) {
     return (
-        <section className="card">
+        <section className="card fresh">
             <h2>Pseudocode</h2>
             <pre className="pseudocode">
                 {lines.map((line, index) => (

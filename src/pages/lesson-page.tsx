@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { AnyLesson, Chapter, LessonStep } from "../lessons/types";
 
@@ -42,6 +42,11 @@ export function LessonPage(props: LessonPageProps) {
     const safeIndex = Math.min(Math.max(stepIndex, 0), steps.length - 1);
     const step = steps[safeIndex];
     const isLab = step.kind === "lab";
+    const previousIndex = useRef(safeIndex);
+    const direction = safeIndex >= previousIndex.current ? "right" : "left";
+    useEffect(() => {
+        previousIndex.current = safeIndex;
+    }, [safeIndex]);
 
     const [labInput, setLabInput] = useState(lesson.defaultInput);
     const [labFrameIndex, setLabFrameIndex] = useState(0);
@@ -86,7 +91,7 @@ export function LessonPage(props: LessonPageProps) {
     return (
         <>
             <main className="centre">
-                <div className="lesson-head">
+                <div className="lesson-head fresh">
                     <h1>{lesson.title}</h1>
                     <div className="lesson-meta">
                         <span className="chip">{chapter.number}</span>
@@ -111,6 +116,7 @@ export function LessonPage(props: LessonPageProps) {
                     title={step.title}
                     note={step.note}
                     nextLabel={nextLabel}
+                    direction={direction}
                     onBack={() => goTo(safeIndex - 1)}
                     onNext={onNext}
                 >
@@ -147,7 +153,7 @@ export function LessonPage(props: LessonPageProps) {
                     lines={lesson.pseudocode}
                     activeLines={lesson.activeLines(frame)}
                 />
-                <section className="card">
+                <section className="card fresh">
                     <h2>{lesson.sideTitle}</h2>
                     <Side {...simulation} />
                 </section>

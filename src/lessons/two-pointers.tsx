@@ -1,10 +1,11 @@
 import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
-import { FloorText } from "../components/iso/floor-text";
+import { Shelf, SHELF } from "../components/iso/shelf";
 
 type Input = { values: number[]; target: number };
 
@@ -44,11 +45,21 @@ function verdict(input: Input, frame: Frame): string {
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values } = input;
     const view = viewFor(
-        [{ x: -0.4, y: -0.3, z: 0, w: values.length * GAP + 0.6, d: 1.6, h: 3 }],
+        [
+            {
+                x: -SHELF.margin,
+                y: SHELF.back - 1,
+                z: 0,
+                w: values.length * GAP + 0.8,
+                d: 4.6,
+                h: 3.2,
+            },
+        ],
         50,
-        30
+        40
     );
     const isActive = frame.phase !== "missing";
+    const range: [number, number] | null = isActive ? [frame.left, frame.right] : null;
 
     return (
         <Stage
@@ -56,37 +67,42 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
             label={`Find two numbers that add to ${input.target}`}
             caption={`target sum = ${input.target}`}
         >
-            <Block x={-0.4} y={-0.3} w={values.length * GAP + 0.6} d={1.6} h={0.5} tone="dark" />
+            <Shelf count={values.length} gap={GAP} range={range} />
             {values.map((value, index) => {
                 const isPointer = isActive && (index === frame.left || index === frame.right);
                 const isOut = index < frame.left || index > frame.right;
-                let tone: "plain" | "hot" | "good" | "dark" = "plain";
-                if (isOut) tone = "dark";
-                if (isPointer) tone = frame.phase === "found" ? "good" : "hot";
+                let tone: BlockTone = "plain";
+                if (isOut) tone = "faded";
+                if (isPointer) tone = frame.phase === "found" ? "good" : "tint";
                 return (
                     <Block
                         key={index}
                         x={index * GAP}
-                        y={0}
-                        z={0.5 + (isPointer ? 0.5 : 0)}
+                        y={isOut ? -0.5 : 0}
+                        z={SHELF.height + (isOut ? 1 : 0)}
                         label={value}
                         tone={tone}
-                        opacity={isOut ? 0.35 : 1}
+                        enterDelay={index * 45}
                     />
                 );
             })}
-            {values.map((_, index) => (
-                <FloorText key={index} at={[index * GAP + 0.5, 2, 0]} text={String(index)} />
-            ))}
             {isActive ? (
                 <>
-                    <FloorText at={[frame.left * GAP + 0.5, 2.8, 0]} text="left" isAccent />
-                    <FloorText at={[frame.right * GAP + 0.5, 2.8, 0]} text="right" isAccent />
+                    <Tag
+                        at={[frame.left * GAP + 0.5, SHELF.front, 0]}
+                        text="left"
+                        offset={[-20, 46]}
+                    />
+                    <Tag
+                        at={[frame.right * GAP + 0.5, SHELF.front, 0]}
+                        text="right"
+                        offset={[20, 46]}
+                    />
                 </>
             ) : null}
             {frame.phase === "check" || frame.phase === "found" ? (
                 <Tag
-                    at={[((frame.left + frame.right) / 2) * GAP + 0.5, 0.5, 1.6]}
+                    at={[((frame.left + frame.right) / 2) * GAP + 0.5, 0.5, SHELF.height + 1]}
                     text={verdict(input, frame)}
                     offset={[0, -110]}
                     isAccent
@@ -94,9 +110,9 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
             ) : null}
             {frame.phase === "missing" ? (
                 <Tag
-                    at={[(values.length * GAP) / 2, 0.5, 1]}
+                    at={[(values.length * GAP) / 2, 0.5, SHELF.height + 1]}
                     text="pointers met: no pair"
-                    offset={[0, -70]}
+                    offset={[0, -90]}
                     isAccent
                 />
             ) : null}

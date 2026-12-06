@@ -32,69 +32,129 @@ const GROWTHS: Growth[] = [
     { id: "quadratic", name: "O(n²)", label: "quadratic", lines: [10, 11, 12], steps: n => n * n },
 ];
 
-const MAX_HEIGHT = 5;
-const SPACING = 2.6;
-const MAX_SIZE = 16;
+const MAX_SIZE = 10;
+const CUBE = 0.55;
+const PITCH = 0.74;
+const PAD = 0.34;
+const MIN_SLAB = 1.5;
+const GAP = 0.7;
+const SLAB_HEIGHTS = [0.7, 1.15, 1.6, 2.05];
 
-function heightFor(steps: number, size: number): number {
-    const largest = Math.max(4, size * size);
-    return 0.35 + (MAX_HEIGHT * steps) / largest;
+type SlabLayout = {
+    growth: Growth;
+    steps: number;
+    cols: number;
+    y: number;
+    w: number;
+    d: number;
+    h: number;
+};
+
+function slabSize(steps: number): { cols: number; w: number; d: number } {
+    const cols = Math.ceil(Math.sqrt(steps));
+    const rows = Math.ceil(steps / cols);
+    const span = (count: number) => Math.max(MIN_SLAB, count * PITCH - (PITCH - CUBE) + PAD * 2);
+    return { cols, w: span(cols), d: span(rows) };
+}
+
+/** Slabs climb towards the back (-y), each one taller than the one in front of it. */
+function layoutFor(size: number): SlabLayout[] {
+    let frontEdge = 0;
+    return GROWTHS.map((growth, index) => {
+        const steps = growth.steps(size);
+        const { cols, w, d } = slabSize(steps);
+        const y = frontEdge - d;
+        frontEdge = y - GAP;
+        return { growth, steps, cols, y, w, d, h: SLAB_HEIGHTS[index] };
+    });
 }
 
 function opacityFor(frame: Frame, id: GrowthId): number {
-    return frame.focus !== null && frame.focus !== id ? 0.3 : 1;
+    return frame.focus !== null && frame.focus !== id ? 0.28 : 1;
 }
 
-function Scene({ frame }: SimulationProps<Input, Frame>) {
+function Scene({ frame, frames }: SimulationProps<Input, Frame>) {
+    const largest = Math.max(...frames.map(item => item.size));
     const view = viewFor(
-        [{ x: 0, y: 0, z: 0, w: SPACING * 3 + 1.6, d: 1.6, h: MAX_HEIGHT + 0.6 }],
-        60,
-        40
+        layoutFor(largest).map(slab => ({
+            x: 0,
+            y: slab.y,
+            z: 0,
+            w: slab.w,
+            d: slab.d,
+            h: slab.h + CUBE,
+        })),
+        70,
+        60
     );
+    const slabs = layoutFor(frame.size);
+    const biggest = slabs[slabs.length - 1];
+
     return (
-        <Stage
-            view={view}
-            label={`Step counts for n = ${frame.size}`}
-            caption={`n = ${frame.size} items`}
-        >
-            {GROWTHS.map((growth, index) => (
-                <g
-                    key={growth.id}
-                    style={{ opacity: opacityFor(frame, growth.id), transition: "opacity 0.3s" }}
-                >
-                    <Block
-                        x={index * SPACING}
-                        y={0}
-                        w={1.6}
-                        d={1.6}
-                        h={heightFor(growth.steps(frame.size), frame.size)}
-                        tone={frame.focus === growth.id ? "hot" : "plain"}
-                        label={growth.name}
-                        labelFace="left"
-                        labelSize={13}
-                    />
-                </g>
-            ))}
-            {/* tags drawn last so no pillar hides them */}
-            {GROWTHS.map((growth, index) => {
-                const steps = growth.steps(frame.size);
+        <Stage view={view} label={`Step counts for n = ${frame.size}`}>
+            {[...slabs].reverse().map(slab => {
+                const cubes = Array.from({ length: slab.steps }, (_, index) => ({
+                    index,
+                    col: index % slab.cols,
+                    row: Math.floor(index / slab.cols),
+                })).sort((left, right) => left.col + left.row - (right.col + right.row));
+                const isFocus = frame.focus === slab.growth.id;
                 return (
                     <g
-                        key={growth.id}
+                        key={slab.growth.id}
                         style={{
-                            opacity: opacityFor(frame, growth.id),
-                            transition: "opacity 0.3s",
+                            opacity: opacityFor(frame, slab.growth.id),
+                            transition: "opacity 0.35s",
                         }}
                     >
-                        <Tag
-                            at={[index * SPACING + 0.8, 0.8, heightFor(steps, frame.size)]}
-                            text={`${steps} step${steps === 1 ? "" : "s"}`}
-                            offset={[-40, -40]}
-                            isAccent={frame.focus === growth.id}
+                        <Block
+                            x={0}
+                            y={slab.y}
+                            w={slab.w}
+                            d={slab.d}
+                            h={slab.h}
+                            label={slab.growth.name}
+                            labelFace="left"
+                            labelSize={14}
                         />
+                        {cubes.map(cube => (
+                            <Block
+                                key={cube.index}
+                                x={PAD + cube.col * PITCH}
+                                y={slab.y + PAD + cube.row * PITCH}
+                                z={slab.h}
+                                w={CUBE}
+                                d={CUBE}
+                                h={CUBE}
+                                tone={isFocus ? "hot" : "plain"}
+                                enterDelay={Math.min(cube.index * 16, 900)}
+                            />
+                        ))}
                     </g>
                 );
             })}
+            {slabs.map(slab => (
+                <g
+                    key={slab.growth.id}
+                    style={{
+                        opacity: opacityFor(frame, slab.growth.id),
+                        transition: "opacity 0.35s",
+                    }}
+                >
+                    <Tag
+                        at={[slab.w, slab.y + slab.d / 2, slab.h / 2]}
+                        text={`${slab.steps} step${slab.steps === 1 ? "" : "s"}`}
+                        offset={[58, 6]}
+                        isAccent={frame.focus === slab.growth.id}
+                    />
+                </g>
+            ))}
+            <Tag
+                at={[biggest.w / 2, biggest.y + biggest.d / 2, biggest.h + CUBE]}
+                text={`n = ${frame.size}`}
+                offset={[-24, -88]}
+                isAccent
+            />
         </Stage>
     );
 }
@@ -111,11 +171,13 @@ function Side({ frame }: SimulationProps<Input, Frame>) {
                         {growth.name}
                         <small>{growth.label}</small>
                     </span>
-                    <span className="stat-value">{growth.steps(frame.size)}</span>
+                    <span key={growth.steps(frame.size)} className="stat-value">
+                        {growth.steps(frame.size)}
+                    </span>
                 </div>
             ))}
             <p className="muted" style={{ marginTop: 8 }}>
-                Steps for n = {frame.size} items. Bar heights share one scale.
+                Steps for <em>n</em> = {frame.size} items. One small cube is one step.
             </p>
         </>
     );
@@ -187,8 +249,8 @@ export const bigO: Lesson<Input, Frame> = {
                         and ask how that count changes with the input size <em>n</em>.
                     </p>
                     <p>
-                        Here are four algorithms on just 2 items. Every pillar is short. They look
-                        about the same.
+                        Here are four algorithms on just 2 items. Each small cube is one step of
+                        work. They look about the same.
                     </p>
                 </>
             ),
@@ -201,8 +263,8 @@ export const bigO: Lesson<Input, Frame> = {
             frame: 1,
             body: (
                 <p>
-                    With 4 items the pillars start to separate. <code>pairs</code> already needs 16
-                    steps while <code>first</code> still needs 1.
+                    With 4 items the platforms start to separate. <code>pairs</code> already needs
+                    16 steps while <code>first</code> still needs 1.
                 </p>
             ),
         },

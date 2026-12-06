@@ -6,7 +6,7 @@ type StepTimelineProps = {
 
 export function StepTimeline({ labels, current, onSelect }: StepTimelineProps) {
     return (
-        <nav className="timeline" aria-label="Steps in this lesson">
+        <nav className="timeline fresh" aria-label="Steps in this lesson">
             <div className="timeline-head">
                 <span>In this lesson</span>
                 <span>

@@ -17,7 +17,7 @@ export function Stage({ view, caption, label, children }: StageProps) {
     }
 
     return (
-        <div className="stage">
+        <div className="stage fresh">
             <svg viewBox={view} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
                 <defs>
                     <StripePattern id="stripes-accent" base="var(--block-right)" />

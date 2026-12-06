@@ -9,6 +9,7 @@ type StepCardProps = {
     title: string;
     note?: StepNote;
     nextLabel?: string;
+    direction: "left" | "right";
     onBack: () => void;
     onNext: () => void;
     children: ReactNode;
@@ -29,28 +30,35 @@ export function StepCard({
     title,
     note,
     nextLabel,
+    direction,
     onBack,
     onNext,
     children,
 }: StepCardProps) {
     return (
-        <section className="card" aria-live="polite">
+        <section className="card fresh" aria-live="polite">
             <div className="step-counter">
                 <span>
-                    Step {index + 1} / {total}
+                    Step{" "}
+                    <b key={index} className="tick">
+                        {index + 1}
+                    </b>{" "}
+                    / {total}
                 </span>
                 <span className={`kind kind-${kind}`}>{KIND_LABEL[kind]}</span>
             </div>
-            <h2 className="step-title">{title}</h2>
-            {children}
-            {note ? (
-                <div className={`note${note.tone === "warn" ? " note-warn" : ""}`}>
-                    <div>
-                        <strong>{note.label}</strong>
-                        {note.text}
+            <div key={index} className={`step-page from-${direction}`}>
+                <h2 className="step-title">{title}</h2>
+                {children}
+                {note ? (
+                    <div className={`note${note.tone === "warn" ? " note-warn" : ""}`}>
+                        <div>
+                            <strong>{note.label}</strong>
+                            {note.text}
+                        </div>
                     </div>
-                </div>
-            ) : null}
+                ) : null}
+            </div>
             <div className="step-nav">
                 <button className="button" onClick={onBack} disabled={index === 0}>
                     ← Back

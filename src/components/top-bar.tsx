@@ -2,8 +2,17 @@ import { useMemo, useState } from "react";
 
 import type { AnyLesson } from "../lessons/types";
 
+export type Page = "learn" | "practice" | "cheatsheet" | "progress";
+
+const TABS: { page: Page; label: string; href: string }[] = [
+    { page: "learn", label: "Learn", href: "#/" },
+    { page: "practice", label: "Practice", href: "#/practice" },
+    { page: "cheatsheet", label: "Cheatsheet", href: "#/cheatsheet" },
+    { page: "progress", label: "Progress", href: "#/progress" },
+];
+
 type TopBarProps = {
-    page: "learn" | "cheatsheet";
+    page: Page;
     lessons: AnyLesson[];
     theme: "dark" | "light";
     onToggleTheme: () => void;
@@ -28,20 +37,16 @@ export function TopBar({ page, lessons, theme, onToggleTheme }: TopBarProps) {
                 </span>
             </a>
             <nav className="top-tabs" aria-label="Sections">
-                <a
-                    className="top-tab"
-                    href="#/"
-                    aria-current={page === "learn" ? "page" : undefined}
-                >
-                    Learn
-                </a>
-                <a
-                    className="top-tab"
-                    href="#/cheatsheet"
-                    aria-current={page === "cheatsheet" ? "page" : undefined}
-                >
-                    Cheatsheet
-                </a>
+                {TABS.map(tab => (
+                    <a
+                        key={tab.page}
+                        className="top-tab"
+                        href={tab.href}
+                        aria-current={page === tab.page ? "page" : undefined}
+                    >
+                        {tab.label}
+                    </a>
+                ))}
             </nav>
             <div className="top-bar-right">
                 <div className="search">

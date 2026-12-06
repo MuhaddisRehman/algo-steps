@@ -168,9 +168,13 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
             })}
             {frame.current ? (
                 <Tag
-                    at={[...centre(frame.current).slice(0, 2), 1.2] as [number, number, number]}
+                    at={[
+                        POSITIONS[frame.current][0] * SPACING + NODE_SIZE,
+                        POSITIONS[frame.current][1] * SPACING + NODE_SIZE / 2,
+                        0.85,
+                    ]}
                     text={frame.edge ? `found ${frame.edge[1]}` : `visit ${frame.current}`}
-                    offset={[0, -46]}
+                    offset={[56, -56]}
                     isAccent
                 />
             ) : null}

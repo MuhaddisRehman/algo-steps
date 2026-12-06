@@ -1,11 +1,11 @@
 import type { Lesson, LabProps, SimulationProps } from "./types";
-import type { Box } from "../lib/iso";
+import type { BlockTone } from "../components/iso/block";
 
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
-import { FloorText } from "../components/iso/floor-text";
+import { Shelf, SHELF } from "../components/iso/shelf";
 
 type Input = { values: number[]; target: number };
 
@@ -46,77 +46,111 @@ function looksNeeded(count: number): number {
     return Math.ceil(Math.log2(count + 1));
 }
 
+const PAD_X = -4;
+
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values, target } = input;
-    const shelf: Box = { x: -0.4, y: -0.3, z: 0, w: values.length * GAP + 0.6, d: 1.6, h: 0.5 };
-    const view = viewFor([shelf, { x: -3.6, y: 0, z: 0, w: 1.6, d: 1.6, h: 2.6 }], 50, 30);
+    const view = viewFor(
+        [
+            { x: PAD_X, y: SHELF.back, z: 0, w: 2, d: 2, h: 3.4 },
+            {
+                x: -SHELF.margin,
+                y: SHELF.back - 1,
+                z: 0,
+                w: values.length * GAP + 0.8,
+                d: 4.6,
+                h: 3.4,
+            },
+        ],
+        50,
+        40
+    );
+    const isComparing =
+        frame.middle !== null && (frame.phase === "look" || frame.phase === "found");
+    const range: [number, number] | null = frame.low <= frame.high ? [frame.low, frame.high] : null;
+    const targetX = isComparing && frame.middle !== null ? frame.middle * GAP : PAD_X + 0.5;
+    const targetY = isComparing ? -1.1 : SHELF.back + 0.5;
+    const targetZ = isComparing ? 2.7 : 1.9;
 
     return (
         <Stage view={view} label={`Binary search for ${target}`}>
             <Block
-                x={-3.6}
-                y={0}
-                w={1.6}
-                d={1.6}
-                h={0.4}
-                tone="dark"
+                x={PAD_X}
+                y={SHELF.back}
+                w={2}
+                d={2}
+                h={0.45}
                 label="TARGET"
                 labelFace="left"
                 labelSize={11}
+                isStatic
             />
-            <Block x={-3.3} y={0.3} z={1.2} label={target} />
-
-            <Block {...shelf} tone="dark" />
+            <Shelf count={values.length} gap={GAP} range={range} />
+            {/* the target hovers behind the row, so it is drawn before it */}
+            <Block
+                x={targetX}
+                y={targetY}
+                z={targetZ}
+                label={target}
+                tone="plain"
+                enterDelay={500}
+            />
             {values.map((value, index) => {
                 const isOut = index < frame.low || index > frame.high;
-                const isMiddle = frame.middle === index;
-                const isFound = isMiddle && frame.phase === "found";
-                let tone: "plain" | "hot" | "good" | "dark" = "plain";
-                if (isFound) tone = "good";
-                else if (isMiddle) tone = "hot";
-                else if (isOut) tone = "dark";
+                const isMiddle =
+                    frame.middle === index &&
+                    frame.phase !== "go-left" &&
+                    frame.phase !== "go-right";
+                let tone: BlockTone = "plain";
+                if (isOut && !isMiddle) tone = "faded";
+                if (isMiddle) tone = frame.phase === "found" ? "good" : "tint";
                 return (
                     <Block
                         key={index}
                         x={index * GAP}
-                        y={0}
-                        z={0.5 + (isMiddle ? 0.7 : 0) - (isOut && !isMiddle ? 0.35 : 0)}
+                        y={isOut && !isMiddle ? -0.5 : 0}
+                        z={SHELF.height + (isOut && !isMiddle ? 1 : 0)}
                         label={value}
-                        opacity={isOut && !isMiddle ? 0.35 : 1}
                         tone={tone}
+                        enterDelay={index * 45}
                     />
                 );
             })}
-            {values.map((_, index) => (
-                <FloorText key={index} at={[index * GAP + 0.5, 2, 0]} text={String(index)} />
-            ))}
-            {frame.phase !== "missing" && frame.low <= frame.high ? (
+            {range && frame.phase !== "found" ? (
                 frame.low === frame.high ? (
-                    <FloorText at={[frame.low * GAP + 0.5, 2.9, 0]} text="low = high" isAccent />
+                    <Tag
+                        at={[frame.low * GAP + 0.5, SHELF.front, 0]}
+                        text="low = high"
+                        offset={[0, 46]}
+                    />
                 ) : (
                     <>
-                        <FloorText at={[frame.low * GAP + 0.5, 2.8, 0]} text="low" isAccent />
-                        <FloorText at={[frame.high * GAP + 0.5, 2.8, 0]} text="high" isAccent />
+                        <Tag
+                            at={[frame.low * GAP + 0.5, SHELF.front, 0]}
+                            text="low"
+                            offset={[-20, 46]}
+                        />
+                        <Tag
+                            at={[frame.high * GAP + 0.5, SHELF.front, 0]}
+                            text="high"
+                            offset={[20, 46]}
+                        />
                     </>
                 )
             ) : null}
-            {frame.middle !== null ? (
+            {frame.phase === "found" && frame.middle !== null ? (
                 <Tag
-                    at={[frame.middle * GAP + 0.5, 0.5, 2.2]}
-                    text={
-                        frame.phase === "found"
-                            ? `found at index ${frame.middle}`
-                            : `middle = ${values[frame.middle]}`
-                    }
-                    offset={[0, -46]}
+                    at={[frame.middle * GAP + 1, 0.5, SHELF.height + 0.5]}
+                    text={`found at index ${frame.middle}`}
+                    offset={[90, -40]}
                     isAccent
                 />
             ) : null}
             {frame.phase === "missing" ? (
                 <Tag
-                    at={[(values.length * GAP) / 2, 0.5, 1]}
+                    at={[(values.length * GAP) / 2, 0.5, SHELF.height + 1]}
                     text={`${target} is not here`}
-                    offset={[0, -70]}
+                    offset={[0, -80]}
                     isAccent
                 />
             ) : null}

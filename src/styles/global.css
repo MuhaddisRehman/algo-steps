@@ -24,6 +24,11 @@
     --block-text: #1b1c20;
     --block-text-on-dark: #ece7df;
     --floor-line: rgba(255, 255, 255, 0.045);
+    --block-tint: #f4ad9b;
+    --block-faded-top: rgba(150, 152, 158, 0.42);
+    --block-faded-side: rgba(110, 112, 118, 0.3);
+    --block-faded-edge: rgba(150, 152, 158, 0.55);
+    --block-faded-text: rgba(30, 31, 35, 0.6);
 
     --radius: 8px;
     --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,6 +52,10 @@
     --block-stripe: #f7d7cd;
     --block-edge: #1d1e22;
     --floor-line: rgba(0, 0, 0, 0.06);
+    --block-tint: #f6b7a6;
+    --block-faded-top: rgba(190, 186, 180, 0.55);
+    --block-faded-side: rgba(160, 156, 150, 0.35);
+    --block-faded-edge: rgba(120, 116, 110, 0.5);
     color-scheme: light;
 }
 
@@ -865,8 +874,38 @@ pre {
 
 .iso-block {
     transition:
-        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-        opacity 0.3s;
+        transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.35s;
+}
+
+.iso-enter {
+    animation: block-drop 0.6s cubic-bezier(0.25, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes block-drop {
+    0% {
+        opacity: 0;
+        transform: translateY(-140px);
+    }
+    55% {
+        opacity: 1;
+    }
+}
+
+.iso-tag {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.iso-tag-body {
+    animation: tag-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 0.15s;
+}
+
+@keyframes tag-in {
+    0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.92);
+    }
 }
 
 .iso-label {
@@ -1025,4 +1064,163 @@ pre {
     .lesson-meta {
         display: none;
     }
+}
+
+/* ---------- motion ---------- */
+
+.fresh {
+    animation: fresh-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rail .card:nth-child(2) {
+    animation-delay: 0.06s;
+}
+
+.rail .card:nth-child(3) {
+    animation-delay: 0.12s;
+}
+
+@keyframes fresh-in {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+.step-page.from-right {
+    animation: page-from-right 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.step-page.from-left {
+    animation: page-from-left 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes page-from-right {
+    0% {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+}
+
+@keyframes page-from-left {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+}
+
+.tick {
+    display: inline-block;
+    animation: tick-up 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes tick-up {
+    0% {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+}
+
+.cell,
+.stat-value {
+    animation: chip-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transition:
+        background-color 0.3s,
+        border-color 0.3s,
+        color 0.3s,
+        opacity 0.3s;
+}
+
+@keyframes chip-in {
+    0% {
+        opacity: 0;
+        transform: translateY(5px) scale(0.9);
+    }
+}
+
+.timeline-dot {
+    transition:
+        background-color 0.3s,
+        border-color 0.3s,
+        color 0.3s,
+        box-shadow 0.3s;
+}
+
+.timeline-step[aria-current="step"] .timeline-dot {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.pseudocode-line {
+    transition:
+        background-color 0.25s,
+        box-shadow 0.25s;
+}
+
+.bar-fill,
+.progress-fill {
+    transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---------- practice and progress ---------- */
+
+.practice-chapter h2 {
+    font-size: 17px;
+    margin: 28px 0 10px;
+}
+
+.practice-card {
+    margin-bottom: 12px;
+}
+
+.practice-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.progress-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+}
+
+.progress-hero .button-primary {
+    flex: 0 1 320px;
+    gap: 12px;
+}
+
+.progress-big {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.progress-big span {
+    font-size: 18px;
+    color: var(--text-muted);
+}
+
+.progress-chapter {
+    margin-bottom: 10px;
+}
+
+.progress-chapter-head {
+    grid-template-columns: minmax(150px, 220px) 1fr 44px;
+    margin-bottom: 6px;
+}
+
+.progress-chapter .lesson-link {
+    margin-left: 0;
 }

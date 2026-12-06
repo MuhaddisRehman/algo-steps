@@ -13,13 +13,15 @@ written for this project.
 ## Features
 
 - **Guided tour** for each algorithm: 5–8 explained steps, each tied to a real state of the algorithm.
-- **Isometric simulation stage** drawn in SVG, with blocks that animate as values move, swap and get
-  eliminated.
+- **Isometric simulation stage** drawn in SVG. Blocks drop into place, slide when values move or
+  swap, lift off and fade when they are ruled out, and platforms grow as the input grows.
 - **Live pseudocode**: the line being executed is highlighted at every step.
 - **Lab mode**: change the input (target, array preset, start node, bracket text), then play, pause or
   scrub through the run frame by frame.
 - **Quiz** at the end of each lesson; finishing it marks the lesson complete.
 - **Progress tracking** saved in the browser (`localStorage`).
+- **Practice** page with every quiz in one place, and a **Progress** page per chapter.
+- Panels fade in, step text slides in the direction you move, and counters tick as they change.
 - **Cheatsheet** page with best, average and worst cost for every algorithm and a growth table.
 - Lesson search, dark and light themes, keyboard navigation (← / →), and a responsive layout for
   small screens.
@@ -71,8 +73,9 @@ Because the frames come from running the algorithm, the animation cannot drift f
 algorithm actually does.
 
 The isometric drawing lives in `src/lib/iso.ts` (projection maths) and `src/components/iso/` (blocks,
-floor text, edges, tags). Blocks are moved with CSS transforms, so position changes animate
-smoothly.
+floor text, edges, tags). Block positions animate with CSS transforms, block sizes with a small
+tween (`src/lib/use-animated-number.ts`), and new blocks play a staggered drop-in. Motion is turned
+off for users who ask for reduced motion.
 
 ## Project structure
 
