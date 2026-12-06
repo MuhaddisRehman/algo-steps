@@ -1,0 +1,307 @@
+import type { Lesson, LabProps, SimulationProps } from "./types";
+
+import { viewFor } from "../lib/iso";
+import { Tag } from "../components/iso/tag";
+import { Block } from "../components/iso/block";
+import { Stage } from "../components/iso/stage";
+
+type GrowthId = "constant" | "log" | "linear" | "quadratic";
+
+type Input = { size: number };
+
+type Frame = { size: number; focus: GrowthId | null };
+
+type Growth = {
+    id: GrowthId;
+    name: string;
+    label: string;
+    lines: number[];
+    steps: (n: number) => number;
+};
+
+const GROWTHS: Growth[] = [
+    { id: "constant", name: "O(1)", label: "constant", lines: [1, 2], steps: () => 1 },
+    {
+        id: "log",
+        name: "O(log n)",
+        label: "logarithmic",
+        lines: [4, 5],
+        steps: n => Math.max(1, Math.ceil(Math.log2(n))),
+    },
+    { id: "linear", name: "O(n)", label: "linear", lines: [7, 8], steps: n => n },
+    { id: "quadratic", name: "O(n²)", label: "quadratic", lines: [10, 11, 12], steps: n => n * n },
+];
+
+const MAX_HEIGHT = 5;
+const SPACING = 2.6;
+const MAX_SIZE = 16;
+
+function heightFor(steps: number, size: number): number {
+    const largest = Math.max(4, size * size);
+    return 0.35 + (MAX_HEIGHT * steps) / largest;
+}
+
+function opacityFor(frame: Frame, id: GrowthId): number {
+    return frame.focus !== null && frame.focus !== id ? 0.3 : 1;
+}
+
+function Scene({ frame }: SimulationProps<Input, Frame>) {
+    const view = viewFor(
+        [{ x: 0, y: 0, z: 0, w: SPACING * 3 + 1.6, d: 1.6, h: MAX_HEIGHT + 0.6 }],
+        60,
+        40
+    );
+    return (
+        <Stage
+            view={view}
+            label={`Step counts for n = ${frame.size}`}
+            caption={`n = ${frame.size} items`}
+        >
+            {GROWTHS.map((growth, index) => (
+                <g
+                    key={growth.id}
+                    style={{ opacity: opacityFor(frame, growth.id), transition: "opacity 0.3s" }}
+                >
+                    <Block
+                        x={index * SPACING}
+                        y={0}
+                        w={1.6}
+                        d={1.6}
+                        h={heightFor(growth.steps(frame.size), frame.size)}
+                        tone={frame.focus === growth.id ? "hot" : "plain"}
+                        label={growth.name}
+                        labelFace="left"
+                        labelSize={13}
+                    />
+                </g>
+            ))}
+            {/* tags drawn last so no pillar hides them */}
+            {GROWTHS.map((growth, index) => {
+                const steps = growth.steps(frame.size);
+                return (
+                    <g
+                        key={growth.id}
+                        style={{
+                            opacity: opacityFor(frame, growth.id),
+                            transition: "opacity 0.3s",
+                        }}
+                    >
+                        <Tag
+                            at={[index * SPACING + 0.8, 0.8, heightFor(steps, frame.size)]}
+                            text={`${steps} step${steps === 1 ? "" : "s"}`}
+                            offset={[-40, -40]}
+                            isAccent={frame.focus === growth.id}
+                        />
+                    </g>
+                );
+            })}
+        </Stage>
+    );
+}
+
+function Side({ frame }: SimulationProps<Input, Frame>) {
+    return (
+        <>
+            {GROWTHS.map(growth => (
+                <div
+                    key={growth.id}
+                    className={`stat-row${frame.focus === growth.id ? " is-active" : ""}`}
+                >
+                    <span>
+                        {growth.name}
+                        <small>{growth.label}</small>
+                    </span>
+                    <span className="stat-value">{growth.steps(frame.size)}</span>
+                </div>
+            ))}
+            <p className="muted" style={{ marginTop: 8 }}>
+                Steps for n = {frame.size} items. Bar heights share one scale.
+            </p>
+        </>
+    );
+}
+
+function Lab({ input, setInput }: LabProps<Input>) {
+    return (
+        <div className="lab-controls">
+            <div className="lab-row">
+                <label htmlFor="big-o-size">n = {input.size}</label>
+                <input
+                    id="big-o-size"
+                    type="range"
+                    min={1}
+                    max={MAX_SIZE}
+                    value={input.size}
+                    onChange={event => setInput({ size: Number(event.target.value) })}
+                />
+            </div>
+            <p className="muted">Play grows n from 1 up to your choice, one item at a time.</p>
+        </div>
+    );
+}
+
+const TOUR: Frame[] = [
+    { size: 2, focus: null },
+    { size: 4, focus: null },
+    { size: 8, focus: null },
+    { size: 8, focus: "constant" },
+    { size: 8, focus: "log" },
+    { size: 8, focus: "linear" },
+    { size: 8, focus: "quadratic" },
+];
+
+export const bigO: Lesson<Input, Frame> = {
+    id: "big-o",
+    title: "Big-O Notation",
+    chapterId: "foundations",
+    summary: "Measure an algorithm by how its step count grows with the input size.",
+    complexity: { best: "-", average: "-", worst: "-", space: "-" },
+    pseudocode: [
+        "first(a):",
+        "    return a[0]",
+        "",
+        "halve(a):",
+        "    while len(a) > 1: keep one half",
+        "",
+        "scan(a):",
+        "    for x in a: look at x",
+        "",
+        "pairs(a):",
+        "    for x in a:",
+        "        for y in a: compare x, y",
+    ],
+    defaultInput: { size: 8 },
+    makeFrames: ({ size }) =>
+        Array.from({ length: size }, (_, index) => ({ size: index + 1, focus: null })),
+    tourFrames: TOUR,
+    steps: [
+        {
+            title: "Count steps, not seconds",
+            short: "Count steps",
+            kind: "concept",
+            frame: 0,
+            body: (
+                <>
+                    <p>
+                        Seconds depend on the machine, so we count <strong>steps</strong> instead
+                        and ask how that count changes with the input size <em>n</em>.
+                    </p>
+                    <p>
+                        Here are four algorithms on just 2 items. Every pillar is short. They look
+                        about the same.
+                    </p>
+                </>
+            ),
+            note: { label: "NOTICE", text: "On tiny inputs, almost anything is fast." },
+        },
+        {
+            title: "Double the input",
+            short: "n = 4",
+            kind: "action",
+            frame: 1,
+            body: (
+                <p>
+                    With 4 items the pillars start to separate. <code>pairs</code> already needs 16
+                    steps while <code>first</code> still needs 1.
+                </p>
+            ),
+        },
+        {
+            title: "Double it again",
+            short: "n = 8",
+            kind: "action",
+            frame: 2,
+            body: (
+                <p>
+                    At 8 items, <code>pairs</code> needs 64 steps. The gap is no longer small: it is
+                    the whole story.
+                </p>
+            ),
+        },
+        {
+            title: "O(1): constant",
+            short: "O(1)",
+            kind: "concept",
+            frame: 3,
+            body: (
+                <p>
+                    Reading the first item takes one step whether the list holds 8 items or 8
+                    million. The cost never grows.
+                </p>
+            ),
+        },
+        {
+            title: "O(log n): logarithmic",
+            short: "O(log n)",
+            kind: "concept",
+            frame: 4,
+            body: (
+                <p>
+                    Halving the list until one item is left takes 3 steps for 8 items, 4 for 16, 20
+                    for a million. Doubling n adds only one step.
+                </p>
+            ),
+        },
+        {
+            title: "O(n): linear",
+            short: "O(n)",
+            kind: "concept",
+            frame: 5,
+            body: (
+                <p>
+                    Looking at every item once means steps equal items. Double the input and you
+                    double the work.
+                </p>
+            ),
+        },
+        {
+            title: "O(n²): quadratic",
+            short: "O(n²)",
+            kind: "concept",
+            frame: 6,
+            body: (
+                <p>
+                    Comparing every item with every other item is a loop inside a loop: n × n steps.
+                    Double the input and the work grows four times.
+                </p>
+            ),
+            note: {
+                label: "RULE OF THUMB",
+                text: "Nested loops over the input usually mean O(n²).",
+            },
+        },
+    ],
+    activeLines: frame => GROWTHS.find(growth => growth.id === frame.focus)?.lines ?? [],
+    describe: frame => {
+        const counts = GROWTHS.map(growth => `${growth.name} ${growth.steps(frame.size)}`);
+        return `n = ${frame.size}: ${counts.join(" · ")}`;
+    },
+    sideTitle: "Steps taken",
+    Scene,
+    Side,
+    Lab,
+    quiz: [
+        {
+            question: "An algorithm checks every pair of items. What is its growth?",
+            options: ["O(n)", "O(n log n)", "O(n²)"],
+            answer: 2,
+            why: "Every item meets every other item: n × n comparisons.",
+        },
+        {
+            question: "Input size doubles. How does an O(log n) algorithm's step count change?",
+            options: ["It doubles", "It grows by about one step", "It stays exactly the same"],
+            answer: 1,
+            why: "log₂(2n) = log₂(n) + 1, so doubling adds one halving step.",
+        },
+        {
+            question: "Why does Big-O count steps instead of measuring seconds?",
+            options: [
+                "Seconds depend on the machine; step growth does not",
+                "Seconds are too hard to measure",
+                "Steps are always faster",
+            ],
+            answer: 0,
+            why: "The same code runs at different speeds on different hardware.",
+        },
+    ],
+};
