@@ -1,7 +1,7 @@
 import { Block } from "./block";
 import { FloorText } from "./floor-text";
 
-export const SHELF = { back: -0.55, front: 1.95, height: 0.5, margin: 0.5 };
+import { SHELF } from "./shelf-geometry";
 
 type ShelfProps = {
     count: number;

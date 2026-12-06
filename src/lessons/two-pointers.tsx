@@ -5,7 +5,8 @@ import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
-import { Shelf, SHELF } from "../components/iso/shelf";
+import { Shelf } from "../components/iso/shelf";
+import { SHELF } from "../components/iso/shelf-geometry";
 
 type Input = { values: number[]; target: number };
 
