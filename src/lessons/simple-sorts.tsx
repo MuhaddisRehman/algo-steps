@@ -1,6 +1,8 @@
-import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
+import { ChartIcon, LayersIcon } from "../components/icons";
+import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
@@ -150,77 +152,54 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ frame }: SimulationProps<Input, Frame>) {
+function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            <div className="cells">
-                {frame.items.map((item, index) => {
-                    let state = "";
-                    if (index >= frame.sortedFrom) state = "is-good";
-                    if (frame.pair !== null && (index === frame.pair || index === frame.pair + 1))
-                        state = "is-hot";
-                    return (
-                        <span key={item.id} className={`cell ${state}`}>
-                            {item.value}
-                        </span>
-                    );
-                })}
-            </div>
-            <div style={{ marginTop: 10 }}>
-                <div className="stat-row">
-                    <span>Pass</span>
-                    <span className="stat-value">{frame.pass}</span>
+            <SidePanel
+                title="The row"
+                badge={`pass ${frame.pass}`}
+                icon={<LayersIcon size={15} />}
+                isHighlighted={panel === "row"}
+            >
+                <div className="cells">
+                    {frame.items.map((item, index) => {
+                        let state = "";
+                        if (index >= frame.sortedFrom) state = "is-good";
+                        if (
+                            frame.pair !== null &&
+                            (index === frame.pair || index === frame.pair + 1)
+                        )
+                            state = "is-hot";
+                        return (
+                            <span key={item.id} className={`cell ${state}`}>
+                                {item.value}
+                            </span>
+                        );
+                    })}
                 </div>
+                <p className="muted" style={{ marginTop: 8 }}>
+                    Green blocks are in their final place.
+                </p>
+            </SidePanel>
+            <SidePanel
+                title="Work done"
+                icon={<ChartIcon size={15} />}
+                isHighlighted={panel === "cost"}
+            >
                 <div className={`stat-row${frame.phase === "compare" ? " is-active" : ""}`}>
                     <span>Comparisons</span>
-                    <span className="stat-value">{frame.comparisons}</span>
+                    <span key={frame.comparisons} className="stat-value tick">
+                        {frame.comparisons}
+                    </span>
                 </div>
                 <div className={`stat-row${frame.phase === "swap" ? " is-active" : ""}`}>
                     <span>Swaps</span>
-                    <span className="stat-value">{frame.swaps}</span>
+                    <span key={frame.swaps} className="stat-value tick">
+                        {frame.swaps}
+                    </span>
                 </div>
-            </div>
-            <p className="muted">Green blocks are in their final place.</p>
+            </SidePanel>
         </>
-    );
-}
-
-function shuffled(count: number): number[] {
-    const values = Array.from({ length: count }, (_, index) => index + 1);
-    for (let index = values.length - 1; index > 0; index -= 1) {
-        const other = Math.floor(Math.random() * (index + 1));
-        [values[index], values[other]] = [values[other], values[index]];
-    }
-    return values;
-}
-
-const PRESETS: { label: string; make: () => number[] }[] = [
-    { label: "Random", make: () => shuffled(7) },
-    { label: "Reversed", make: () => [7, 6, 5, 4, 3, 2, 1] },
-    { label: "Nearly sorted", make: () => [1, 2, 3, 5, 4, 6, 7] },
-    { label: "Already sorted", make: () => [1, 2, 3, 4, 5, 6, 7] },
-];
-
-function Lab({ setInput }: LabProps<Input>) {
-    return (
-        <div className="lab-controls">
-            <div className="lab-row">
-                <label>Input</label>
-                {PRESETS.map(preset => (
-                    <button
-                        key={preset.label}
-                        className="button button-small"
-                        onClick={() => setInput({ values: preset.make() })}
-                    >
-                        {preset.label}
-                    </button>
-                ))}
-            </div>
-            <p className="muted">
-                Compare the swap counts: reversed input is the worst case, sorted input stops after
-                one pass.
-            </p>
-        </div>
     );
 }
 
@@ -228,12 +207,8 @@ const DEFAULT_INPUT: Input = { values: [5, 2, 8, 3, 9, 1, 6] };
 const TOUR = makeFrames(DEFAULT_INPUT);
 const at = (predicate: (frame: Frame) => boolean) => Math.max(0, TOUR.findIndex(predicate));
 
-export const bubbleSort: Lesson<Input, Frame> = {
-    id: "bubble-sort",
-    title: "Bubble Sort",
-    chapterId: "sorting",
-    summary: "Swap neighbours that are out of order until a full pass makes no swaps.",
-    complexity: { best: "O(n)", average: "O(n²)", worst: "O(n²)", space: "O(1)" },
+export const simpleSorts: Lesson<Input, Frame> = {
+    id: "simple-sorts",
     pseudocode: [
         "bubble_sort(a):",
         "    for pass in 1 .. n-1:",
@@ -244,14 +219,14 @@ export const bubbleSort: Lesson<Input, Frame> = {
         "                swapped = true",
         "        if not swapped: return",
     ],
-    defaultInput: DEFAULT_INPUT,
+    input: DEFAULT_INPUT,
     makeFrames,
     tourFrames: TOUR,
     steps: [
         {
             title: "A messy row",
             short: "Messy row",
-            kind: "concept",
+            kind: "problem",
             frame: 0,
             body: (
                 <p>
@@ -262,8 +237,9 @@ export const bubbleSort: Lesson<Input, Frame> = {
         },
         {
             title: "Compare a pair",
+            panel: "code",
             short: "Compare",
-            kind: "action",
+            kind: "step",
             frame: at(frame => frame.phase === "compare"),
             body: (
                 <p>
@@ -276,7 +252,7 @@ export const bubbleSort: Lesson<Input, Frame> = {
         {
             title: "Swap them",
             short: "Swap",
-            kind: "action",
+            kind: "step",
             frame: at(frame => frame.phase === "swap"),
             body: (
                 <p>Swap the pair. Then slide one place to the right and compare the next pair.</p>
@@ -285,7 +261,7 @@ export const bubbleSort: Lesson<Input, Frame> = {
         {
             title: "Keep pairs that are fine",
             short: "Keep",
-            kind: "action",
+            kind: "step",
             frame: at(frame => frame.phase === "compare" && frame.pair === 1),
             body: (
                 <p>
@@ -296,6 +272,7 @@ export const bubbleSort: Lesson<Input, Frame> = {
         },
         {
             title: "The biggest bubbles up",
+            panel: "row",
             short: "Pass 1",
             kind: "result",
             frame: at(frame => frame.phase === "pass-done"),
@@ -313,7 +290,7 @@ export const bubbleSort: Lesson<Input, Frame> = {
         {
             title: "Repeat on the rest",
             short: "Pass 2",
-            kind: "action",
+            kind: "step",
             frame: at(frame => frame.phase === "pass-done" && frame.pass === 2),
             body: (
                 <p>
@@ -336,8 +313,9 @@ export const bubbleSort: Lesson<Input, Frame> = {
         },
         {
             title: "What it costs",
+            panel: "cost",
             short: "Cost",
-            kind: "concept",
+            kind: "cost",
             frame: TOUR.length - 1,
             body: (
                 <p>
@@ -356,44 +334,6 @@ export const bubbleSort: Lesson<Input, Frame> = {
         ({ start: [1, 2, 3], compare: [4, 5], swap: [6, 7], "pass-done": [2, 3], done: [8] })[
             frame.phase
         ],
-    describe: frame => {
-        if (frame.phase === "start") return "Unsorted input. Pass 1 starts at the left.";
-        if (frame.phase === "compare" || frame.phase === "swap")
-            return `Pass ${frame.pass}, pair ${frame.pair}–${(frame.pair ?? 0) + 1}: ${pairLabel(frame)}.`;
-        if (frame.phase === "pass-done")
-            return `Pass ${frame.pass} done. Index ${frame.sortedFrom} onwards is final.`;
-        return `Sorted after ${frame.comparisons} comparisons and ${frame.swaps} swaps.`;
-    },
-    sideTitle: "The array",
     Scene,
     Side,
-    Lab,
-    quiz: [
-        {
-            question: "After the first pass of bubble sort, what is guaranteed?",
-            options: [
-                "The smallest item is first",
-                "The largest item is last",
-                "Half the array is sorted",
-            ],
-            answer: 1,
-            why: "The largest item wins every comparison it is in, so it is carried to the end.",
-        },
-        {
-            question: "Which input makes bubble sort do the most swaps?",
-            options: ["Already sorted", "Reversed", "Random"],
-            answer: 1,
-            why: "In reversed input every pair is out of order, so every comparison swaps.",
-        },
-        {
-            question: "Why is bubble sort O(n) on already sorted input (with the early exit)?",
-            options: [
-                "It skips comparisons",
-                "The first pass makes no swaps, so it stops",
-                "It uses binary search",
-            ],
-            answer: 1,
-            why: "One pass of n − 1 comparisons and zero swaps triggers the early return.",
-        },
-    ],
 };

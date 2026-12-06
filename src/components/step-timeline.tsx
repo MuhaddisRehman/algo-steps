@@ -1,3 +1,7 @@
+import type { CSSProperties } from "react";
+
+import { useLanguage } from "../lib/use-language";
+
 type StepTimelineProps = {
     labels: string[];
     current: number;
@@ -5,15 +9,22 @@ type StepTimelineProps = {
 };
 
 export function StepTimeline({ labels, current, onSelect }: StepTimelineProps) {
+    const { t } = useLanguage();
+    const fill = labels.length > 1 ? (current / (labels.length - 1)) * 100 : 0;
+
     return (
-        <nav className="timeline fresh" aria-label="Steps in this lesson">
+        <nav className="timeline fresh" aria-label={t("inThisLesson")}>
             <div className="timeline-head">
-                <span>In this lesson</span>
+                <span>{t("inThisLesson")}</span>
                 <span>
-                    <kbd>←</kbd> <kbd>→</kbd> to step · Step {current + 1} of {labels.length}
+                    <kbd>←</kbd> <kbd>→</kbd> {t("toStep")} ·{" "}
+                    {t("stepOf", { index: current + 1, total: labels.length })}
                 </span>
             </div>
-            <div className="timeline-steps">
+            <div className="timeline-steps" style={{ "--columns": labels.length } as CSSProperties}>
+                <div className="timeline-rail" aria-hidden="true">
+                    <div className="timeline-rail-fill" style={{ width: `${fill}%` }} />
+                </div>
                 {labels.map((label, index) => (
                     <button
                         key={index}
@@ -22,7 +33,7 @@ export function StepTimeline({ labels, current, onSelect }: StepTimelineProps) {
                         onClick={() => onSelect(index)}
                     >
                         <span className="timeline-dot">{index + 1}</span>
-                        <span>{label}</span>
+                        <span className="timeline-label">{label}</span>
                     </button>
                 ))}
             </div>

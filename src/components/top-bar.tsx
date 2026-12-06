@@ -1,35 +1,57 @@
-import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import type { MessageKey } from "../lib/i18n";
 
-import type { AnyLesson } from "../lessons/types";
+import { useLanguage } from "../lib/use-language";
+import { LanguageMenu } from "./language-menu";
+import {
+    BookIcon,
+    ChartIcon,
+    CodeIcon,
+    MenuIcon,
+    MoonIcon,
+    SearchIcon,
+    SheetIcon,
+    SunIcon,
+    TrophyIcon,
+} from "./icons";
 
-export type Page = "learn" | "practice" | "cheatsheet" | "progress";
-
-const TABS: { page: Page; label: string; href: string }[] = [
-    { page: "learn", label: "Learn", href: "#/" },
-    { page: "practice", label: "Practice", href: "#/practice" },
-    { page: "cheatsheet", label: "Cheatsheet", href: "#/cheatsheet" },
-    { page: "progress", label: "Progress", href: "#/progress" },
+const SOON_TABS: { key: MessageKey; icon: ReactNode }[] = [
+    { key: "practice", icon: <CodeIcon size={15} /> },
+    { key: "cheatsheets", icon: <SheetIcon size={15} /> },
+    { key: "challenges", icon: <TrophyIcon size={15} /> },
+    { key: "progress", icon: <ChartIcon size={15} /> },
 ];
 
 type TopBarProps = {
-    page: Page;
-    lessons: AnyLesson[];
     theme: "dark" | "light";
+    isSidebarOpen: boolean;
     onToggleTheme: () => void;
+    onToggleSidebar: () => void;
+    onOpenFinder: () => void;
+    onToast: (message: string) => void;
 };
 
-export function TopBar({ page, lessons, theme, onToggleTheme }: TopBarProps) {
-    const [query, setQuery] = useState("");
-    const matches = useMemo(() => {
-        const needle = query.trim().toLowerCase();
-        if (!needle) return [];
-        return lessons.filter(lesson =>
-            `${lesson.title} ${lesson.summary}`.toLowerCase().includes(needle)
-        );
-    }, [query, lessons]);
+export function TopBar({
+    theme,
+    isSidebarOpen,
+    onToggleTheme,
+    onToggleSidebar,
+    onOpenFinder,
+    onToast,
+}: TopBarProps) {
+    const { t } = useLanguage();
 
     return (
         <header className="top-bar">
+            <button
+                className="icon-button"
+                aria-label={t("courseContents")}
+                aria-expanded={isSidebarOpen}
+                title={t("courseContents")}
+                onClick={onToggleSidebar}
+            >
+                <MenuIcon size={17} />
+            </button>
             <a className="brand" href="#/">
                 <img src="/favicon.svg" width={22} height={22} alt="" />
                 <span className="brand-text">
@@ -37,52 +59,44 @@ export function TopBar({ page, lessons, theme, onToggleTheme }: TopBarProps) {
                 </span>
             </a>
             <nav className="top-tabs" aria-label="Sections">
-                {TABS.map(tab => (
-                    <a
-                        key={tab.page}
+                <a className="top-tab" href="#/" aria-current="page">
+                    <BookIcon size={15} />
+                    <span>{t("learn")}</span>
+                </a>
+                {SOON_TABS.map(tab => (
+                    <button
+                        key={tab.key}
                         className="top-tab"
-                        href={tab.href}
-                        aria-current={page === tab.page ? "page" : undefined}
+                        onClick={() => onToast(t("comingSoon", { name: t(tab.key) }))}
                     >
-                        {tab.label}
-                    </a>
+                        {tab.icon}
+                        <span>{t(tab.key)}</span>
+                    </button>
                 ))}
             </nav>
             <div className="top-bar-right">
-                <div className="search">
-                    <input
-                        type="search"
-                        placeholder="Search lessons…"
-                        aria-label="Search lessons"
-                        value={query}
-                        onChange={event => setQuery(event.target.value)}
-                        onKeyDown={event => {
-                            if (event.key === "Escape") setQuery("");
-                        }}
-                    />
-                    {matches.length > 0 ? (
-                        <div className="search-results">
-                            {matches.map(lesson => (
-                                <a
-                                    key={lesson.id}
-                                    href={`#/${lesson.id}/1`}
-                                    onClick={() => setQuery("")}
-                                >
-                                    {lesson.title}
-                                    <small>{lesson.summary}</small>
-                                </a>
-                            ))}
-                        </div>
-                    ) : null}
-                </div>
+                <button className="search-button" onClick={onOpenFinder}>
+                    <SearchIcon size={15} />
+                    <span className="search-label">{t("searchButton")}</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+                <LanguageMenu />
                 <button
                     className="icon-button"
                     onClick={onToggleTheme}
-                    aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-                    title="Toggle theme"
+                    aria-label={t("toggleTheme")}
+                    title={t("toggleTheme")}
                 >
-                    {theme === "dark" ? "☀" : "☾"}
+                    {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
                 </button>
+                <a
+                    className="credit"
+                    href="https://x.com/DilumSanjaya"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    {t("designedBy")} <b>@DilumSanjaya</b>
+                </a>
             </div>
         </header>
     );

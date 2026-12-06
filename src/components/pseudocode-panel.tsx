@@ -1,5 +1,9 @@
 import { Fragment } from "react";
 
+import { CodeIcon } from "./icons";
+import { SidePanel } from "./side-panel";
+import { useLanguage } from "../lib/use-language";
+
 const KEYWORDS = new Set([
     "if",
     "else",
@@ -13,12 +17,16 @@ const KEYWORDS = new Set([
     "not",
 ]);
 
-type PseudocodePanelProps = { lines: string[]; activeLines: number[] };
+type PseudocodePanelProps = { lines: string[]; activeLines: number[]; isHighlighted?: boolean };
 
-export function PseudocodePanel({ lines, activeLines }: PseudocodePanelProps) {
+export function PseudocodePanel({ lines, activeLines, isHighlighted }: PseudocodePanelProps) {
+    const { t } = useLanguage();
     return (
-        <section className="card fresh">
-            <h2>Pseudocode</h2>
+        <SidePanel
+            title={t("pseudocode")}
+            icon={<CodeIcon size={15} />}
+            isHighlighted={isHighlighted}
+        >
             <pre className="pseudocode">
                 {lines.map((line, index) => (
                     <div
@@ -39,6 +47,6 @@ export function PseudocodePanel({ lines, activeLines }: PseudocodePanelProps) {
                     </div>
                 ))}
             </pre>
-        </section>
+        </SidePanel>
     );
 }

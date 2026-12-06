@@ -1,92 +1,101 @@
 import { useState } from "react";
 
-import type { AnyLesson, Chapter } from "../lessons/types";
+import { COURSE } from "../lessons";
+import { useLanguage } from "../lib/use-language";
+import { CHAPTERS } from "../lessons/catalogue";
+import { CheckIcon, ChevronRightIcon, FileIcon, FolderIcon } from "./icons";
 
-type CourseSidebarProps = {
-    chapters: Chapter[];
-    lessons: AnyLesson[];
-    currentLessonId: string;
-    completed: string[];
-};
+type CourseSidebarProps = { currentLessonId: string; completed: string[] };
 
-export function CourseSidebar({
-    chapters,
-    lessons,
-    currentLessonId,
-    completed,
-}: CourseSidebarProps) {
-    const currentChapter = lessons.find(lesson => lesson.id === currentLessonId)?.chapterId;
+export function CourseSidebar({ currentLessonId, completed }: CourseSidebarProps) {
+    const { t } = useLanguage();
+    const currentChapter = COURSE.find(lesson => lesson.id === currentLessonId)?.chapterId;
     const [openChapters, setOpenChapters] = useState<string[]>(() =>
-        chapters.map(chapter => chapter.id)
+        currentChapter ? [currentChapter] : []
     );
-    const isOpen = (chapterId: string) =>
-        openChapters.includes(chapterId) || chapterId === currentChapter;
+    const isOpen = (chapterId: string) => openChapters.includes(chapterId);
     const toggle = (chapterId: string) =>
         setOpenChapters(previous =>
             previous.includes(chapterId)
                 ? previous.filter(id => id !== chapterId)
                 : [...previous, chapterId]
         );
-    const doneCount = lessons.filter(lesson => completed.includes(lesson.id)).length;
+    const doneCount = COURSE.filter(lesson => completed.includes(lesson.id)).length;
 
     return (
-        <aside className="sidebar" aria-label="Course">
+        <aside className="sidebar" aria-label={t("course")}>
             <div className="sidebar-head">
-                Course <small>{lessons.length} lessons</small>
+                {t("course")} <small>· {t("lessonsCount", { count: COURSE.length })}</small>
             </div>
             <div className="chapters">
-                {chapters.map(chapter => {
-                    const chapterLessons = lessons.filter(
-                        lesson => lesson.chapterId === chapter.id
-                    );
-                    const chapterDone = chapterLessons.filter(lesson =>
+                {CHAPTERS.map(chapter => {
+                    const lessons = COURSE.filter(lesson => lesson.chapterId === chapter.id);
+                    const chapterDone = lessons.filter(lesson =>
                         completed.includes(lesson.id)
                     ).length;
+                    const isCurrent = chapter.id === currentChapter;
                     return (
                         <div key={chapter.id}>
                             <button
-                                className="chapter-button"
+                                className={`chapter-button${isCurrent ? " is-current" : ""}`}
                                 aria-expanded={isOpen(chapter.id)}
                                 onClick={() => toggle(chapter.id)}
                             >
-                                <span className="chevron">›</span>
-                                {chapter.number}. {chapter.title}
+                                <span className="chevron">
+                                    <ChevronRightIcon size={13} />
+                                </span>
+                                <span className="folder">
+                                    <FolderIcon size={15} />
+                                </span>
+                                <span className="chapter-name">
+                                    {chapter.number} {chapter.title}
+                                </span>
                                 <span className="chapter-count">
-                                    {chapterDone}/{chapterLessons.length}
+                                    {chapterDone}/{lessons.length}
                                 </span>
                             </button>
-                            {isOpen(chapter.id)
-                                ? chapterLessons.map(lesson => (
-                                      <a
-                                          key={lesson.id}
-                                          className="lesson-link"
-                                          href={`#/${lesson.id}/1`}
-                                          aria-current={
-                                              lesson.id === currentLessonId ? "page" : undefined
-                                          }
-                                      >
-                                          {lesson.title}
-                                          {completed.includes(lesson.id) ? (
-                                              <span className="lesson-done" aria-label="completed">
-                                                  ✓
-                                              </span>
-                                          ) : null}
-                                      </a>
-                                  ))
-                                : null}
+                            {isOpen(chapter.id) ? (
+                                <div className="chapter-lessons">
+                                    {lessons.map(lesson => (
+                                        <a
+                                            key={lesson.id}
+                                            className={`lesson-link${lesson.module ? "" : " is-soon"}`}
+                                            href={`#/${lesson.id}/1`}
+                                            aria-current={
+                                                lesson.id === currentLessonId ? "page" : undefined
+                                            }
+                                        >
+                                            <FileIcon size={14} />
+                                            <span>{lesson.title}</span>
+                                            {completed.includes(lesson.id) ? (
+                                                <span
+                                                    className="lesson-done"
+                                                    aria-label="completed"
+                                                >
+                                                    <CheckIcon size={13} />
+                                                </span>
+                                            ) : null}
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : null}
                         </div>
                     );
                 })}
             </div>
             <div className="progress">
-                Progress
+                <div className="progress-label">
+                    <span>{t("progress")}</span>
+                    <span>
+                        {doneCount}/{COURSE.length}
+                    </span>
+                </div>
                 <div className="progress-track">
                     <div
                         className="progress-fill"
-                        style={{ width: `${(doneCount / lessons.length) * 100}%` }}
+                        style={{ width: `${(doneCount / COURSE.length) * 100}%` }}
                     />
                 </div>
-                {doneCount} / {lessons.length}
             </div>
         </aside>
     );

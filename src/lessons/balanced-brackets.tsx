@@ -1,5 +1,7 @@
-import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { Lesson, SimulationProps } from "./types";
 
+import { ChartIcon, LayersIcon } from "../components/icons";
+import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
@@ -16,7 +18,6 @@ type Frame = { index: number; stack: StackItem[]; phase: Phase };
 
 const PAIRS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 const OPENERS = new Set(Object.values(PAIRS));
-const MAX_LENGTH = 12;
 const STACK_X = -3.2;
 
 function makeFrames({ text }: Input): Frame[] {
@@ -152,73 +153,53 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ input, frame }: SimulationProps<Input, Frame>) {
+function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            <div className="cells" aria-label="Input text">
-                {[...input.text].map((bracket, index) => {
-                    let state = "";
-                    if (index < frame.index) state = "is-dead";
-                    if (index === frame.index) state = "is-hot";
-                    return (
-                        <span key={index} className={`cell ${state}`}>
-                            {bracket}
+            <SidePanel
+                title="Reading the text"
+                badge={`${Math.min(frame.index + 1, input.text.length)} / ${input.text.length}`}
+                icon={<LayersIcon size={15} />}
+                isHighlighted={panel === "text"}
+            >
+                <div className="cells" aria-label="Input text">
+                    {[...input.text].map((bracket, index) => {
+                        let state = "";
+                        if (index < frame.index) state = "is-dead";
+                        if (index === frame.index) state = "is-hot";
+                        return (
+                            <span key={index} className={`cell ${state}`}>
+                                {bracket}
+                            </span>
+                        );
+                    })}
+                </div>
+                <p className="muted" style={{ marginTop: 8 }}>
+                    {verdictText(frame, input.text)}
+                </p>
+            </SidePanel>
+            <SidePanel
+                title="Waiting to close"
+                badge={`depth ${frame.stack.length}`}
+                icon={<ChartIcon size={15} />}
+                isHighlighted={panel === "stack"}
+            >
+                <div className="cells">
+                    {frame.stack.length === 0 ? <span className="cell is-dead">empty</span> : null}
+                    {frame.stack.map((item, index) => (
+                        <span
+                            key={index}
+                            className={`cell ${index === frame.stack.length - 1 ? "is-hot" : "is-live"}`}
+                        >
+                            {item.bracket}
                         </span>
-                    );
-                })}
-            </div>
-            <div style={{ marginTop: 10 }}>
-                <div className="stat-row">
-                    <span>Stack (bottom → top)</span>
-                    <span className="stat-value">
-                        {frame.stack.map(item => item.bracket).join(" ") || "empty"}
-                    </span>
+                    ))}
                 </div>
-                <div className="stat-row">
-                    <span>Depth</span>
-                    <span className="stat-value">{frame.stack.length}</span>
-                </div>
-            </div>
-            <p className="muted">{verdictText(frame, input.text)}</p>
+                <p className="muted" style={{ marginTop: 8 }}>
+                    Bottom → top. Only the top can be matched.
+                </p>
+            </SidePanel>
         </>
-    );
-}
-
-const PRESETS = ["{[()()]}", "([)]", "(()", "(){}[]", "((([])))", "())("];
-
-function Lab({ input, setInput }: LabProps<Input>) {
-    return (
-        <div className="lab-controls">
-            <div className="lab-row">
-                <label htmlFor="brackets-text">Text</label>
-                <input
-                    id="brackets-text"
-                    type="text"
-                    value={input.text}
-                    maxLength={MAX_LENGTH}
-                    onChange={event =>
-                        setInput({
-                            text: event.target.value
-                                .replace(/[^()[\]{}]/g, "")
-                                .slice(0, MAX_LENGTH),
-                        })
-                    }
-                />
-            </div>
-            <div className="lab-row">
-                <label>Presets</label>
-                {PRESETS.map(text => (
-                    <button
-                        key={text}
-                        className="button button-small"
-                        aria-pressed={input.text === text}
-                        onClick={() => setInput({ text })}
-                    >
-                        <code>{text}</code>
-                    </button>
-                ))}
-            </div>
-        </div>
     );
 }
 
@@ -226,10 +207,6 @@ const DEFAULT_INPUT: Input = { text: "{[()()]}" };
 
 export const balancedBrackets: Lesson<Input, Frame> = {
     id: "balanced-brackets",
-    title: "Stacks: Balanced Brackets",
-    chapterId: "stacks",
-    summary: "Use a last-in, first-out stack to check that every bracket is closed in order.",
-    complexity: { best: "O(1)", average: "O(n)", worst: "O(n)", space: "O(n)" },
     pseudocode: [
         "balanced(text):",
         "    stack = []",
@@ -240,13 +217,13 @@ export const balancedBrackets: Lesson<Input, Frame> = {
         "        else: pop",
         "    return stack is empty",
     ],
-    defaultInput: DEFAULT_INPUT,
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
             title: "Last in, first out",
             short: "LIFO",
-            kind: "concept",
+            kind: "problem",
             frame: 0,
             body: (
                 <p>
@@ -258,7 +235,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
         {
             title: "Openers go on the stack",
             short: "Push",
-            kind: "action",
+            kind: "step",
             frame: 1,
             body: (
                 <p>
@@ -269,8 +246,9 @@ export const balancedBrackets: Lesson<Input, Frame> = {
         },
         {
             title: "The newest opener is on top",
+            panel: "stack",
             short: "Push more",
-            kind: "action",
+            kind: "step",
             frame: 3,
             body: (
                 <p>
@@ -281,8 +259,9 @@ export const balancedBrackets: Lesson<Input, Frame> = {
         },
         {
             title: "A closer must match the top",
+            panel: "text",
             short: "Pop",
-            kind: "action",
+            kind: "step",
             frame: 4,
             body: (
                 <p>
@@ -322,33 +301,6 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             unclosed: [8],
             balanced: [8],
         })[frame.phase],
-    describe: (frame, input) => verdictText(frame, input.text),
-    sideTitle: "Stack state",
     Scene,
     Side,
-    Lab,
-    quiz: [
-        {
-            question: "Why is a stack the right tool for matching brackets?",
-            options: [
-                "The most recent opener must close first",
-                "Stacks are sorted",
-                "Stacks allow random access",
-            ],
-            answer: 0,
-            why: "Nested brackets close in reverse order of opening: last in, first out.",
-        },
-        {
-            question: 'Is "([)]" balanced?',
-            options: ["Yes", "No"],
-            answer: 1,
-            why: 'When ")" arrives the top is "[", which does not match.',
-        },
-        {
-            question: 'The text ends and the stack still holds "(". What is the answer?',
-            options: ["Balanced", "Not balanced"],
-            answer: 1,
-            why: "An opener was never closed.",
-        },
-    ],
 };

@@ -1,6 +1,8 @@
-import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
+import { ChartIcon, LayersIcon } from "../components/icons";
+import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
@@ -121,30 +123,43 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ input, frame }: SimulationProps<Input, Frame>) {
+function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
     const pairsByBruteForce = (input.values.length * (input.values.length - 1)) / 2;
     return (
         <>
-            <div className="cells">
-                {input.values.map((value, index) => {
-                    let state = "is-live";
-                    if (index < frame.left || index > frame.right) state = "is-dead";
-                    if (
-                        frame.phase !== "missing" &&
-                        (index === frame.left || index === frame.right)
-                    )
-                        state = frame.phase === "found" ? "is-good" : "is-hot";
-                    return (
-                        <span key={index} className={`cell ${state}`}>
-                            {value}
-                        </span>
-                    );
-                })}
-            </div>
-            <div style={{ marginTop: 10 }}>
+            <SidePanel
+                title="Pointers"
+                badge={`${frame.checks} ${frame.checks === 1 ? "check" : "checks"}`}
+                icon={<LayersIcon size={15} />}
+                isHighlighted={panel === "pointers"}
+            >
+                <div className="cells">
+                    {input.values.map((value, index) => {
+                        let state = "is-live";
+                        if (index < frame.left || index > frame.right) state = "is-dead";
+                        if (
+                            frame.phase !== "missing" &&
+                            (index === frame.left || index === frame.right)
+                        )
+                            state = frame.phase === "found" ? "is-good" : "is-hot";
+                        return (
+                            <span key={index} className={`cell ${state}`}>
+                                {value}
+                            </span>
+                        );
+                    })}
+                </div>
+            </SidePanel>
+            <SidePanel
+                title="Checks compared"
+                icon={<ChartIcon size={15} />}
+                isHighlighted={panel === "cost"}
+            >
                 <div className="stat-row is-active">
-                    <span>Sums checked</span>
-                    <span className="stat-value">{frame.checks}</span>
+                    <span>Two pointers</span>
+                    <span key={frame.checks} className="stat-value tick">
+                        {frame.checks}
+                    </span>
                 </div>
                 <div className="stat-row">
                     <span>
@@ -152,28 +167,9 @@ function Side({ input, frame }: SimulationProps<Input, Frame>) {
                     </span>
                     <span className="stat-value">{pairsByBruteForce}</span>
                 </div>
-            </div>
-            <p className="muted">Each check moves one pointer inward, so at most n − 1 checks.</p>
+                <p className="muted">Each check moves one pointer inward: at most n − 1 checks.</p>
+            </SidePanel>
         </>
-    );
-}
-
-function Lab({ input, setInput }: LabProps<Input>) {
-    return (
-        <div className="lab-controls">
-            <div className="lab-row">
-                <label htmlFor="pair-target">Target {input.target}</label>
-                <input
-                    id="pair-target"
-                    type="range"
-                    min={2}
-                    max={30}
-                    value={input.target}
-                    onChange={event => setInput({ ...input, target: Number(event.target.value) })}
-                />
-            </div>
-            <p className="muted">Try a target no pair can reach, such as 2 or 29.</p>
-        </div>
     );
 }
 
@@ -181,10 +177,6 @@ const DEFAULT_INPUT: Input = { values: [1, 3, 4, 6, 8, 11, 14], target: 19 };
 
 export const twoPointers: Lesson<Input, Frame> = {
     id: "two-pointers",
-    title: "Two Pointers",
-    chapterId: "searching",
-    summary: "Find a pair with a given sum in sorted data by walking inward from both ends.",
-    complexity: { best: "O(1)", average: "O(n)", worst: "O(n)", space: "O(1)" },
     pseudocode: [
         "pair_with_sum(a, target):",
         "    left = 0, right = n - 1",
@@ -195,13 +187,13 @@ export const twoPointers: Lesson<Input, Frame> = {
         "        else: right = right - 1",
         "    return none",
     ],
-    defaultInput: DEFAULT_INPUT,
+    input: DEFAULT_INPUT,
     makeFrames,
     steps: [
         {
             title: "Two numbers, one sum",
             short: "The task",
-            kind: "concept",
+            kind: "problem",
             frame: 0,
             body: (
                 <p>
@@ -213,8 +205,9 @@ export const twoPointers: Lesson<Input, Frame> = {
         },
         {
             title: "Start at both ends",
+            panel: "pointers",
             short: "Both ends",
-            kind: "action",
+            kind: "step",
             frame: 1,
             body: (
                 <p>
@@ -226,7 +219,7 @@ export const twoPointers: Lesson<Input, Frame> = {
         {
             title: "Too small: move left",
             short: "Move left",
-            kind: "action",
+            kind: "step",
             frame: 2,
             body: (
                 <p>
@@ -239,7 +232,7 @@ export const twoPointers: Lesson<Input, Frame> = {
         {
             title: "Too big: move right",
             short: "Move right",
-            kind: "action",
+            kind: "step",
             frame: 4,
             body: (
                 <p>
@@ -250,6 +243,7 @@ export const twoPointers: Lesson<Input, Frame> = {
         },
         {
             title: "Found the pair",
+            panel: "cost",
             short: "Found",
             kind: "result",
             frame: 7,
@@ -263,40 +257,6 @@ export const twoPointers: Lesson<Input, Frame> = {
     ],
     activeLines: frame =>
         ({ start: [1, 2], check: [3, 4, 6, 7], found: [5], missing: [8] })[frame.phase],
-    describe: frame => {
-        if (frame.phase === "start") return "Pointers start at both ends of the sorted row.";
-        if (frame.phase === "found")
-            return `Found a pair at indexes ${frame.left} and ${frame.right}.`;
-        if (frame.phase === "missing")
-            return `The pointers met after ${frame.checks} checks: no pair works.`;
-        return `Check ${frame.checks}: left = ${frame.left}, right = ${frame.right}.`;
-    },
-    sideTitle: "Pointers",
     Scene,
     Side,
-    Lab,
-    quiz: [
-        {
-            question: "The current sum is bigger than the target. Which pointer moves?",
-            options: ["left moves right", "right moves left", "both move"],
-            answer: 1,
-            why: "Moving right down picks a smaller value and so lowers the sum.",
-        },
-        {
-            question: "What is the time cost of the two-pointer pair search?",
-            options: ["O(log n)", "O(n)", "O(n²)"],
-            answer: 1,
-            why: "Every check moves one pointer inward, so there are at most n − 1 checks.",
-        },
-        {
-            question: "Why does this method need sorted data?",
-            options: [
-                "So a pointer move predictably grows or shrinks the sum",
-                "So it can use recursion",
-                "It does not need sorted data",
-            ],
-            answer: 0,
-            why: "Only in sorted data does moving left raise the sum and moving right lower it.",
-        },
-    ],
 };

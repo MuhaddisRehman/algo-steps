@@ -1,8 +1,10 @@
 import type { ComponentType, ReactNode } from "react";
 
-export type StepKind = "concept" | "action" | "result" | "lab" | "quiz";
+export type StepKind = "concept" | "problem" | "step" | "result" | "cost" | "idea" | "warning";
 
-export type StepNote = { label: string; text: ReactNode; tone?: "accent" | "warn" };
+export type NoteTone = "notice" | "warn" | "scale" | "idea";
+
+export type StepNote = { label: string; text: ReactNode; tone?: NoteTone };
 
 export type LessonStep = {
     title: string;
@@ -13,13 +15,8 @@ export type LessonStep = {
     note?: StepNote;
     /** Index into the tour frames shown while this step is open. */
     frame: number;
-};
-
-export type QuizQuestion = {
-    question: string;
-    options: string[];
-    answer: number;
-    why: string;
+    /** Id of a side panel to outline while this step is open. */
+    panel?: string;
 };
 
 export type SimulationProps<Input, Frame> = {
@@ -27,36 +24,28 @@ export type SimulationProps<Input, Frame> = {
     frame: Frame;
     frames: Frame[];
     frameIndex: number;
+    /** Zero-based index of the open step. */
+    step: number;
+    /** Side panel the open step points at, if any. */
+    panel?: string;
 };
 
-export type LabProps<Input> = { input: Input; setInput: (input: Input) => void };
-
-export type Complexity = { best: string; average: string; worst: string; space: string };
-
 export type Lesson<Input, Frame> = {
+    /** Matches an id in the course catalogue. */
     id: string;
-    title: string;
-    chapterId: string;
-    summary: string;
-    complexity: Complexity;
     pseudocode: string[];
-    defaultInput: Input;
-    /** Every state the algorithm passes through for one input. */
+    input: Input;
+    /** Every state the algorithm passes through for the input. */
     makeFrames: (input: Input) => Frame[];
-    /** Frames used by the guided tour; defaults to makeFrames(defaultInput). */
+    /** Frames used by the tour when they are not simply makeFrames(input). */
     tourFrames?: Frame[];
     steps: LessonStep[];
     activeLines: (frame: Frame) => number[];
-    describe: (frame: Frame, input: Input) => string;
-    sideTitle: string;
     Scene: ComponentType<SimulationProps<Input, Frame>>;
+    /** Renders one or more SidePanel cards. */
     Side: ComponentType<SimulationProps<Input, Frame>>;
-    Lab: ComponentType<LabProps<Input>>;
-    quiz: QuizQuestion[];
 };
 
 // The registry stores lessons with different Input/Frame types side by side.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyLesson = Lesson<any, any>;
-
-export type Chapter = { id: string; number: string; title: string };

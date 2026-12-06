@@ -1,5 +1,7 @@
-import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { Lesson, SimulationProps } from "./types";
 
+import { ChartIcon } from "../components/icons";
+import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
@@ -32,7 +34,6 @@ const GROWTHS: Growth[] = [
     { id: "quadratic", name: "O(n²)", label: "quadratic", lines: [10, 11, 12], steps: n => n * n },
 ];
 
-const MAX_SIZE = 10;
 const CUBE = 0.55;
 const PITCH = 0.74;
 const PAD = 0.34;
@@ -159,46 +160,34 @@ function Scene({ frame, frames }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ frame }: SimulationProps<Input, Frame>) {
+function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            {GROWTHS.map(growth => (
-                <div
-                    key={growth.id}
-                    className={`stat-row${frame.focus === growth.id ? " is-active" : ""}`}
-                >
-                    <span>
-                        {growth.name}
-                        <small>{growth.label}</small>
-                    </span>
-                    <span key={growth.steps(frame.size)} className="stat-value">
-                        {growth.steps(frame.size)}
-                    </span>
-                </div>
-            ))}
-            <p className="muted" style={{ marginTop: 8 }}>
-                Steps for <em>n</em> = {frame.size} items. One small cube is one step.
-            </p>
+            <SidePanel
+                title="Steps taken"
+                badge={`n = ${frame.size}`}
+                icon={<ChartIcon size={15} />}
+                isHighlighted={panel === "steps"}
+            >
+                {GROWTHS.map(growth => (
+                    <div
+                        key={growth.id}
+                        className={`stat-row${frame.focus === growth.id ? " is-active" : ""}`}
+                    >
+                        <span>
+                            {growth.name}
+                            <small>{growth.label}</small>
+                        </span>
+                        <span key={growth.steps(frame.size)} className="stat-value tick">
+                            {growth.steps(frame.size)}
+                        </span>
+                    </div>
+                ))}
+                <p className="muted" style={{ marginTop: 8 }}>
+                    One small cube is one step.
+                </p>
+            </SidePanel>
         </>
-    );
-}
-
-function Lab({ input, setInput }: LabProps<Input>) {
-    return (
-        <div className="lab-controls">
-            <div className="lab-row">
-                <label htmlFor="big-o-size">n = {input.size}</label>
-                <input
-                    id="big-o-size"
-                    type="range"
-                    min={1}
-                    max={MAX_SIZE}
-                    value={input.size}
-                    onChange={event => setInput({ size: Number(event.target.value) })}
-                />
-            </div>
-            <p className="muted">Play grows n from 1 up to your choice, one item at a time.</p>
-        </div>
     );
 }
 
@@ -214,10 +203,6 @@ const TOUR: Frame[] = [
 
 export const bigO: Lesson<Input, Frame> = {
     id: "big-o",
-    title: "Big-O Notation",
-    chapterId: "foundations",
-    summary: "Measure an algorithm by how its step count grows with the input size.",
-    complexity: { best: "-", average: "-", worst: "-", space: "-" },
     pseudocode: [
         "first(a):",
         "    return a[0]",
@@ -232,7 +217,7 @@ export const bigO: Lesson<Input, Frame> = {
         "    for x in a:",
         "        for y in a: compare x, y",
     ],
-    defaultInput: { size: 8 },
+    input: { size: 8 },
     makeFrames: ({ size }) =>
         Array.from({ length: size }, (_, index) => ({ size: index + 1, focus: null })),
     tourFrames: TOUR,
@@ -258,8 +243,9 @@ export const bigO: Lesson<Input, Frame> = {
         },
         {
             title: "Double the input",
+            panel: "steps",
             short: "n = 4",
-            kind: "action",
+            kind: "step",
             frame: 1,
             body: (
                 <p>
@@ -271,7 +257,7 @@ export const bigO: Lesson<Input, Frame> = {
         {
             title: "Double it again",
             short: "n = 8",
-            kind: "action",
+            kind: "step",
             frame: 2,
             body: (
                 <p>
@@ -318,8 +304,9 @@ export const bigO: Lesson<Input, Frame> = {
         },
         {
             title: "O(n²): quadratic",
+            panel: "steps",
             short: "O(n²)",
-            kind: "concept",
+            kind: "cost",
             frame: 6,
             body: (
                 <p>
@@ -334,36 +321,6 @@ export const bigO: Lesson<Input, Frame> = {
         },
     ],
     activeLines: frame => GROWTHS.find(growth => growth.id === frame.focus)?.lines ?? [],
-    describe: frame => {
-        const counts = GROWTHS.map(growth => `${growth.name} ${growth.steps(frame.size)}`);
-        return `n = ${frame.size}: ${counts.join(" · ")}`;
-    },
-    sideTitle: "Steps taken",
     Scene,
     Side,
-    Lab,
-    quiz: [
-        {
-            question: "An algorithm checks every pair of items. What is its growth?",
-            options: ["O(n)", "O(n log n)", "O(n²)"],
-            answer: 2,
-            why: "Every item meets every other item: n × n comparisons.",
-        },
-        {
-            question: "Input size doubles. How does an O(log n) algorithm's step count change?",
-            options: ["It doubles", "It grows by about one step", "It stays exactly the same"],
-            answer: 1,
-            why: "log₂(2n) = log₂(n) + 1, so doubling adds one halving step.",
-        },
-        {
-            question: "Why does Big-O count steps instead of measuring seconds?",
-            options: [
-                "Seconds depend on the machine; step growth does not",
-                "Seconds are too hard to measure",
-                "Steps are always faster",
-            ],
-            answer: 0,
-            why: "The same code runs at different speeds on different hardware.",
-        },
-    ],
 };

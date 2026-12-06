@@ -1,5 +1,7 @@
-import type { Lesson, LabProps, SimulationProps } from "./types";
+import type { Lesson, SimulationProps } from "./types";
 
+import { ChartIcon, LayersIcon } from "../components/icons";
+import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
@@ -182,77 +184,56 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ frame }: SimulationProps<Input, Frame>) {
+function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            <p className="muted">Queue (front → back)</p>
-            <div className="cells" style={{ marginBottom: 10 }}>
-                {frame.queue.length === 0 ? <span className="cell is-dead">empty</span> : null}
-                {frame.queue.map((node, index) => (
-                    <span
-                        key={node}
-                        className={`cell ${index === frame.queue.length - 1 && frame.phase === "discover" ? "is-hot" : "is-live"}`}
-                    >
-                        {node}
-                    </span>
-                ))}
-            </div>
-            <p className="muted">Visit order</p>
-            <div className="cells" style={{ marginBottom: 10 }}>
-                {frame.visited.map(node => (
-                    <span
-                        key={node}
-                        className={`cell ${node === frame.current ? "is-hot" : "is-good"}`}
-                    >
-                        {node}
-                    </span>
-                ))}
-            </div>
-            {NODES.map(node => (
-                <div
-                    key={node}
-                    className={`stat-row${frame.edge?.[1] === node ? " is-active" : ""}`}
-                >
-                    <span>
-                        {node}
-                        <small>{frame.parent[node] ? `via ${frame.parent[node]}` : ""}</small>
-                    </span>
-                    <span className="stat-value">
-                        {node in frame.distance ? frame.distance[node] : "–"}
-                    </span>
+            <SidePanel
+                title="Waiting their turn"
+                badge={`${frame.queue.length} queued`}
+                icon={<LayersIcon size={15} />}
+                isHighlighted={panel === "queue"}
+            >
+                <div className="cells">
+                    {frame.queue.length === 0 ? <span className="cell is-dead">empty</span> : null}
+                    {frame.queue.map((node, index) => (
+                        <span
+                            key={node}
+                            className={`cell ${index === frame.queue.length - 1 && frame.phase === "discover" ? "is-hot" : "is-live"}`}
+                        >
+                            {node}
+                        </span>
+                    ))}
                 </div>
-            ))}
-        </>
-    );
-}
-
-function Lab({ input, setInput }: LabProps<Input>) {
-    return (
-        <div className="lab-controls">
-            <div className="lab-row">
-                <label>Start</label>
+                <p className="muted" style={{ marginTop: 8 }}>
+                    Front → back. Visited so far: {frame.visited.join(" → ") || "none"}
+                </p>
+            </SidePanel>
+            <SidePanel
+                title="Hops from A"
+                icon={<ChartIcon size={15} />}
+                isHighlighted={panel === "distance"}
+            >
                 {NODES.map(node => (
-                    <button
+                    <div
                         key={node}
-                        className="button button-small"
-                        aria-pressed={input.start === node}
-                        onClick={() => setInput({ start: node })}
+                        className={`stat-row${frame.edge?.[1] === node ? " is-active" : ""}`}
                     >
-                        {node}
-                    </button>
+                        <span>
+                            {node}
+                            <small>{frame.parent[node] ? `via ${frame.parent[node]}` : ""}</small>
+                        </span>
+                        <span className="stat-value">
+                            {node in frame.distance ? frame.distance[node] : "–"}
+                        </span>
+                    </div>
                 ))}
-            </div>
-            <p className="muted">Start from G or E and watch the layers change shape.</p>
-        </div>
+            </SidePanel>
+        </>
     );
 }
 
 export const breadthFirstSearch: Lesson<Input, Frame> = {
     id: "breadth-first-search",
-    title: "Breadth-First Search",
-    chapterId: "graphs",
-    summary: "Explore a graph in layers with a queue to get the fewest hops to every node.",
-    complexity: { best: "O(V + E)", average: "O(V + E)", worst: "O(V + E)", space: "O(V)" },
     pseudocode: [
         "bfs(graph, start):",
         "    queue = [start]; dist[start] = 0",
@@ -263,13 +244,13 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         "                dist[next] = dist[node] + 1",
         "                queue.push_back(next)",
     ],
-    defaultInput: { start: "A" },
+    input: { start: "A" },
     makeFrames,
     steps: [
         {
             title: "Ripples from a start",
             short: "Start",
-            kind: "concept",
+            kind: "problem",
             frame: 0,
             body: (
                 <p>
@@ -282,14 +263,15 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         {
             title: "Take from the front",
             short: "Visit A",
-            kind: "action",
+            kind: "step",
             frame: 1,
             body: <p>The queue holds only A. Take it from the front and look at its roads.</p>,
         },
         {
             title: "Queue new neighbours",
+            panel: "queue",
             short: "Neighbours",
-            kind: "action",
+            kind: "step",
             frame: 3,
             body: (
                 <p>
@@ -305,7 +287,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         {
             title: "First in, first out",
             short: "FIFO",
-            kind: "action",
+            kind: "step",
             frame: 6,
             body: (
                 <p>
@@ -317,7 +299,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         {
             title: "Layer by layer",
             short: "Layers",
-            kind: "action",
+            kind: "step",
             frame: 10,
             body: (
                 <p>
@@ -328,6 +310,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
         },
         {
             title: "Fewest hops to everywhere",
+            panel: "distance",
             short: "Done",
             kind: "result",
             frame: 14,
@@ -347,43 +330,6 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
     ],
     activeLines: frame =>
         ({ start: [1, 2], visit: [3, 4], discover: [5, 6, 7, 8], done: [3] })[frame.phase],
-    describe: frame => {
-        if (frame.phase === "start") return "Queue the start node with distance 0.";
-        if (frame.phase === "visit") return `Take ${frame.current} from the front of the queue.`;
-        if (frame.phase === "discover" && frame.edge)
-            return `${frame.edge[1]} is new: distance ${frame.distance[frame.edge[1]]}, queued at the back.`;
-        return `Queue empty. Visit order: ${frame.visited.join(" → ")}.`;
-    },
-    sideTitle: "Queue and distances",
     Scene,
     Side,
-    Lab,
-    quiz: [
-        {
-            question: "Which data structure makes BFS explore in layers?",
-            options: ["A stack", "A queue", "A heap"],
-            answer: 1,
-            why: "First in, first out: nodes found earlier (closer) are visited earlier.",
-        },
-        {
-            question: "What does BFS give you in an unweighted graph?",
-            options: [
-                "The fewest hops from the start to each node",
-                "The cheapest weighted path",
-                "A sorted list of nodes",
-            ],
-            answer: 0,
-            why: "Nodes are reached in order of distance, so the first time is the shortest.",
-        },
-        {
-            question: "Why mark a node when it is queued instead of when it is visited?",
-            options: [
-                "So it is not queued twice",
-                "To make the queue sorted",
-                "It makes no difference",
-            ],
-            answer: 0,
-            why: "Two neighbours might both find it before it is visited.",
-        },
-    ],
 };
