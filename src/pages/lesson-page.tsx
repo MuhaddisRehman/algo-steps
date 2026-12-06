@@ -68,6 +68,7 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
     const onNext = () =>
         isLast && nextLesson ? navigate(`${nextLesson.id}/1`) : goTo(safeIndex + 1);
     const { Scene, Side } = module;
+    const sizers = steps.map(item => ({ title: item.title, body: item.body, note: item.note }));
 
     return (
         <>
@@ -92,6 +93,7 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
                     direction={direction}
                     onBack={() => goTo(safeIndex - 1)}
                     onNext={onNext}
+                    sizers={sizers}
                 >
                     {step.body}
                 </StepCard>

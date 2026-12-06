@@ -17,7 +17,30 @@ type StepCardProps = {
     onBack: () => void;
     onNext: () => void;
     children: ReactNode;
+    /** Every step of the lesson, laid out invisibly to fix the card's height. */
+    sizers: StepContentProps[];
 };
+
+export type StepContentProps = { title: string; body: ReactNode; note?: StepNote };
+
+function StepContent({ title, body, note }: StepContentProps) {
+    const tone = note?.tone ?? "notice";
+    return (
+        <>
+            <h2 className="step-title">{title}</h2>
+            {body}
+            {note ? (
+                <div className={`note note-${tone}`}>
+                    <span className="note-icon">{NOTE_ICON[tone]}</span>
+                    <div>
+                        <strong>{note.label}</strong>
+                        {note.text}
+                    </div>
+                </div>
+            ) : null}
+        </>
+    );
+}
 
 const KIND_KEY: Record<StepKind, MessageKey> = {
     concept: "kindConcept",
@@ -48,9 +71,9 @@ export function StepCard({
     onBack,
     onNext,
     children,
+    sizers,
 }: StepCardProps) {
     const { t } = useLanguage();
-    const tone = note?.tone ?? "notice";
 
     return (
         <section className="card step-card fresh" aria-live="polite">
@@ -66,18 +89,20 @@ export function StepCard({
                     {t(KIND_KEY[kind])}
                 </span>
             </div>
-            <div key={index} className={`step-page from-${direction}`}>
-                <h2 className="step-title">{title}</h2>
-                {children}
-                {note ? (
-                    <div className={`note note-${tone}`}>
-                        <span className="note-icon">{NOTE_ICON[tone]}</span>
-                        <div>
-                            <strong>{note.label}</strong>
-                            {note.text}
-                        </div>
+            {/* every step sits in the same grid cell, so the card keeps the tallest step's height */}
+            <div className="step-pages">
+                {sizers.map((sizer, sizerIndex) => (
+                    <div
+                        key={`sizer-${sizerIndex}`}
+                        className="step-page step-sizer"
+                        aria-hidden="true"
+                    >
+                        <StepContent {...sizer} />
                     </div>
-                ) : null}
+                ))}
+                <div key={index} className={`step-page from-${direction}`}>
+                    <StepContent title={title} body={children} note={note} />
+                </div>
             </div>
             <div className="step-nav">
                 <button className="button" onClick={onBack} disabled={index === 0}>
