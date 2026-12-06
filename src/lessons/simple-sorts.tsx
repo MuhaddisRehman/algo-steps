@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -155,12 +154,7 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
 function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            <SidePanel
-                title="The row"
-                badge={`pass ${frame.pass}`}
-                icon={<LayersIcon size={15} />}
-                isHighlighted={panel === "row"}
-            >
+            <SidePanel title="The row" badge={`pass ${frame.pass}`} isHighlighted={panel === "row"}>
                 <div className="cells">
                     {frame.items.map((item, index) => {
                         let state = "";
@@ -181,11 +175,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     Green blocks are in their final place.
                 </p>
             </SidePanel>
-            <SidePanel
-                title="Work done"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "cost"}
-            >
+            <SidePanel title="Work done" isHighlighted={panel === "cost"}>
                 <div className={`stat-row${frame.phase === "compare" ? " is-active" : ""}`}>
                     <span>Comparisons</span>
                     <span key={frame.comparisons} className="stat-value tick">

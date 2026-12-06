@@ -1,0 +1,435 @@
+/* Centre column: lesson title + trail, the stage, and the step timeline. */
+
+.lesson-head {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 13px 6px 0 8px;
+}
+
+.lesson-head h1 {
+    min-width: 0;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+}
+
+@container lesson (width <= 700px) {
+    .lesson-head h1 {
+        font-size: 30px;
+    }
+}
+
+.trail {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.trail-text {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+}
+
+.trail-chapter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.016em;
+    white-space: nowrap;
+}
+
+.trail-number {
+    padding: 2px 5px 2px 6px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+}
+
+.trail-lesson {
+    font-size: 10.8px;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.lesson-thumb {
+    width: 72px;
+    height: 55px;
+}
+
+/* ---------- stage ---------- */
+
+.stage {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--stage);
+}
+
+/* soft vignette over the floor grid, under the scene */
+.stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 55% 60% at 50% 50%,
+        transparent 30%,
+        color-mix(in srgb, var(--stage) 45%, transparent) 58%,
+        color-mix(in srgb, var(--stage) 86%, transparent) 82%,
+        var(--stage) 100%
+    );
+}
+
+.stage-box {
+    position: relative;
+    flex: 1;
+    min-height: 380px;
+    margin: 10px 8px;
+}
+
+.stage-box > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.stage-grid {
+    z-index: 0;
+    overflow: visible;
+}
+
+.stage-grid polyline {
+    fill: none;
+    stroke: var(--grid-line);
+    stroke-width: 1px;
+}
+
+.stage-scene {
+    z-index: 2;
+}
+
+.stage-caption {
+    display: none;
+}
+
+/* ---------- step timeline ---------- */
+
+.steps {
+    flex: none;
+    padding: 12px 16px 13px;
+}
+
+.steps-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.steps-head span {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+}
+
+.steps-head .steps-keys {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 12px 0 auto;
+    font-size: 11.5px;
+    color: var(--ink-3);
+}
+
+.steps-keys kbd {
+    padding: 0 5px;
+    font-size: 10.5px;
+    line-height: 16px;
+}
+
+@container lesson (width <= 650px) {
+    .steps-head .steps-keys {
+        display: none;
+    }
+}
+
+.steps-track {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.steps-rail {
+    --fade-earlier: 0px;
+    --fade-later: 0px;
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    min-width: 0;
+    padding: 4px 0 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-earlier),
+        #000 calc(100% - var(--fade-later)),
+        transparent
+    );
+}
+
+.steps-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.steps-rail.has-earlier {
+    --fade-earlier: 30px;
+}
+
+.steps-rail.has-later {
+    --fade-later: 30px;
+}
+
+.steps-arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 30px;
+    margin-top: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-ctl);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-ctl);
+    font-size: 13px;
+    color: var(--ink-2);
+    transition:
+        border-color 0.15s,
+        opacity 0.15s;
+}
+
+.steps-arrow[hidden] {
+    display: none;
+}
+
+.steps-arrow:hover:not(:disabled) {
+    border-color: var(--ink-4);
+}
+
+.steps-arrow:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+}
+
+.steps-item {
+    position: relative;
+    min-width: 104px;
+}
+
+/* the connecting line: each item draws its own share */
+.steps-item::before {
+    content: "";
+    position: absolute;
+    top: 14.5px;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: var(--line-strong);
+}
+
+.steps-item:first-child::before {
+    left: 50%;
+}
+
+.steps-item:last-child::before {
+    right: 50%;
+}
+
+.steps-item.is-done::before,
+.steps-item.is-active:last-child::before {
+    background: var(--coral);
+}
+
+.steps-item.is-active:not(:first-child, :last-child)::before {
+    background: linear-gradient(to right, var(--coral) 50%, var(--line-strong) 0);
+}
+
+.steps-item button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 0 11px;
+}
+
+.steps-number {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--paper-raised);
+    font-size: 13px;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    transition:
+        border-color 0.25s,
+        background-color 0.25s,
+        color 0.25s,
+        box-shadow 0.25s;
+}
+
+.steps-label {
+    font-size: 12.8px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--ink-3);
+}
+
+/* reserve the bold width so the label does not shift when it becomes active */
+.steps-label::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 680;
+}
+
+@container lesson (width <= 760px) {
+    .steps-label {
+        font-size: 12.2px;
+    }
+}
+
+.steps-item button:hover .steps-number {
+    border-color: var(--ink-3);
+}
+
+.steps-item.is-done .steps-number {
+    border-color: var(--coral);
+    background: var(--coral-100);
+    color: var(--coral-ink);
+}
+
+.steps-item.is-active .steps-number {
+    border-color: var(--coral-deep);
+    background: var(--coral);
+    color: #fff;
+    box-shadow:
+        0 0 0 3px var(--coral-100),
+        var(--shadow-coral);
+}
+
+.steps-item.is-active .steps-label {
+    font-weight: 680;
+    color: var(--ink);
+}
+
+[dir="rtl"] .stage,
+[dir="rtl"] .steps-track {
+    direction: ltr;
+}
+
+@media (width < 1260px) {
+    .stage-box {
+        min-height: 220px;
+    }
+}
+
+@media (width < 900px) {
+    .lesson-head {
+        order: 1;
+        padding: 4px 4px 0;
+    }
+
+    .lesson-head h1 {
+        font-size: 30px;
+    }
+
+    .stage {
+        position: sticky;
+        top: 8px;
+        z-index: 30;
+        order: 2;
+        flex: none;
+        height: clamp(260px, 48dvh, 540px);
+        box-shadow:
+            0 -10px 0 2px var(--page),
+            0 16px 22px -18px #00000080;
+    }
+
+    .stage-box {
+        min-height: 0;
+    }
+
+    .steps {
+        order: 4;
+    }
+
+    .steps-head .steps-keys {
+        display: none;
+    }
+}
+
+@media (width < 640px) {
+    .lesson-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .lesson-head h1 {
+        font-size: 27px;
+    }
+
+    .trail-text {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .lesson-thumb {
+        display: none;
+    }
+
+    .stage {
+        top: 0;
+        height: clamp(230px, 44dvh, 400px);
+        margin: 0 -10px;
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        box-shadow: 0 14px 20px -16px #00000080;
+    }
+
+    .stage-box {
+        margin: 4px 0;
+    }
+}

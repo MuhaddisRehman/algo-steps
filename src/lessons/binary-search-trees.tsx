@@ -7,7 +7,6 @@ import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { inserts: number[]; search: number };
 
@@ -179,7 +178,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Path taken"
                 badge={`${frame.path.length} ${frame.path.length === 1 ? "compare" : "compares"}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "path"}
             >
                 <p className="panel-status">
@@ -198,11 +196,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     ))}
                 </div>
             </SidePanel>
-            <SidePanel
-                title="Tree shape"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "shape"}
-            >
+            <SidePanel title="Tree shape" isHighlighted={panel === "shape"}>
                 <div className="stat-row">
                     <span>Nodes</span>
                     <span className="stat-value">

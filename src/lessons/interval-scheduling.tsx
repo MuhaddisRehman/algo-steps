@@ -8,7 +8,6 @@ import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 import { FloorText } from "../components/iso/floor-text";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Meeting = { name: string; start: number; end: number };
 
@@ -140,7 +139,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Booked"
                 badge={`${frame.taken.length} kept`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "booked"}
             >
                 <div className="cells">
@@ -158,11 +156,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     Room free from {frame.lastEnd}:00
                 </p>
             </SidePanel>
-            <SidePanel
-                title="Sorted by finish"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "order"}
-            >
+            <SidePanel title="Sorted by finish" isHighlighted={panel === "order"}>
                 {frame.order.map(name => {
                     const meeting = byName.get(name) as Meeting;
                     return (

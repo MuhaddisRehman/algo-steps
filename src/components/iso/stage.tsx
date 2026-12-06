@@ -4,7 +4,7 @@ import { project, toPoints } from "../../lib/iso";
 
 type StageProps = { view: string; caption?: string; label: string; children: ReactNode };
 
-const FLOOR_SPAN = 24;
+const FLOOR_SPAN = 60;
 
 /** SVG canvas with the isometric floor grid and shared patterns. */
 export function Stage({ view, caption, label, children }: StageProps) {
@@ -17,27 +17,36 @@ export function Stage({ view, caption, label, children }: StageProps) {
     }
 
     return (
-        <div className="stage fresh">
-            <svg viewBox={view} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
-                <defs>
-                    <StripePattern id="stripes-accent" base="var(--block-right)" />
-                    <StripePattern id="stripes-good" base="var(--good)" />
-                    <StripePattern id="stripes-dark" base="var(--block-left)" />
-                </defs>
-                <g>
+        <section className="panel stage fresh">
+            <div className="stage-box">
+                {/* the floor grid sits under the vignette; the scene sits above it */}
+                <svg
+                    className="stage-grid"
+                    viewBox={view}
+                    preserveAspectRatio="xMidYMid meet"
+                    aria-hidden="true"
+                >
                     {floorLines.map((line, index) => (
-                        <polyline
-                            key={index}
-                            points={toPoints(line)}
-                            stroke="var(--floor-line)"
-                            strokeWidth={1}
-                        />
+                        <polyline key={index} points={toPoints(line)} />
                     ))}
-                </g>
-                {children}
-            </svg>
+                </svg>
+                <svg
+                    className="stage-scene"
+                    viewBox={view}
+                    preserveAspectRatio="xMidYMid meet"
+                    role="img"
+                    aria-label={label}
+                >
+                    <defs>
+                        <StripePattern id="stripes-accent" base="var(--block-right)" />
+                        <StripePattern id="stripes-good" base="var(--good)" />
+                        <StripePattern id="stripes-dark" base="var(--block-left)" />
+                    </defs>
+                    {children}
+                </svg>
+            </div>
             {caption ? <div className="stage-caption">{caption}</div> : null}
-        </div>
+        </section>
     );
 }
 

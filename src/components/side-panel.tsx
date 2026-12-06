@@ -1,30 +1,24 @@
 import type { ReactNode } from "react";
 
-import { ListIcon } from "./icons";
-
 type SidePanelProps = {
     title: string;
     badge?: string;
-    icon?: ReactNode;
     isHighlighted?: boolean;
     children: ReactNode;
 };
 
-/** One card in the right-hand rail. */
-export function SidePanel({ title, badge, icon, isHighlighted = false, children }: SidePanelProps) {
+/** One card in the right-hand rail. It gets a coral ring on the step it explains. */
+export function SidePanel({ title, badge, isHighlighted = false, children }: SidePanelProps) {
     return (
-        <section className={`card fresh${isHighlighted ? " is-highlighted" : ""}`}>
-            <h2>
-                <span className="card-title">
-                    {icon ?? <ListIcon size={15} />}
-                    {title}
-                </span>
+        <section className={`card side-card fresh${isHighlighted ? " is-highlighted" : ""}`}>
+            <header className="side-card-head">
+                <h2 className="card-title">{title}</h2>
                 {badge ? (
-                    <span key={badge} className="card-badge">
+                    <span key={badge} className="chip chip-tag tick">
                         {badge}
                     </span>
                 ) : null}
-            </h2>
+            </header>
             {children}
         </section>
     );

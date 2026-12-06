@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -186,7 +185,6 @@ function Side({ input, frame, frames, frameIndex, panel }: SimulationProps<Input
             <SidePanel
                 title="Search space"
                 badge={`${frame.looks} ${frame.looks === 1 ? "look" : "looks"}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "space"}
             >
                 <div className="cells" aria-label="Search space">
@@ -219,11 +217,7 @@ function Side({ input, frame, frames, frameIndex, panel }: SimulationProps<Input
                     </div>
                 ) : null}
             </SidePanel>
-            <SidePanel
-                title="How far it stretches"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "stretch"}
-            >
+            <SidePanel title="How far it stretches" isHighlighted={panel === "stretch"}>
                 {[9, 1_000, 1_000_000, 1_000_000_000].map(count => (
                     <div className="bar-row" key={count}>
                         <span>{count.toLocaleString()} items</span>

@@ -1,0 +1,303 @@
+/* Course outline: chapter folders that fold open, lesson files with guide lines, progress pill. */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 8px 0 11px;
+}
+
+.sidebar-head h2 {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.028em;
+}
+
+.sidebar-head span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+.sidebar-icon {
+    font-size: 16.5px;
+    fill: var(--ink);
+    stroke: var(--ink);
+}
+
+.tree {
+    flex: 1;
+    min-height: 0;
+    margin-top: 6px;
+    padding-bottom: 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+.tree-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 35px;
+    padding: 0 6px 0 8px;
+    border-radius: var(--r-ctl);
+    text-align: start;
+    transition: background-color 0.15s;
+}
+
+.tree-row:hover {
+    background: var(--hover);
+}
+
+.tree-caret {
+    margin-inline-end: 7px;
+    font-size: 11.5px;
+    transition: transform 0.15s;
+}
+
+.tree-chapter.is-open .tree-caret {
+    transform: rotate(90deg);
+}
+
+.tree-folder {
+    margin-inline-end: 9px;
+    font-size: 15.5px;
+    fill: var(--paper-sunk);
+}
+
+.tree-chapter.is-current .tree-folder {
+    fill: var(--coral);
+    stroke: var(--coral-deep);
+}
+
+.tree-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13.8px;
+    font-weight: 560;
+    letter-spacing: -0.016em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-count {
+    flex: none;
+    margin-inline-start: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+}
+
+/* 0fr → 1fr rows animate the fold to the lessons' natural height */
+.tree-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.36s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.tree-chapter.is-open .tree-fold {
+    grid-template-rows: 1fr;
+}
+
+.tree-lessons {
+    position: relative;
+    display: grid;
+    gap: 1px;
+    min-height: 0;
+    margin: 0 0 0 15px;
+    padding: 0 0 0 11px;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.3s,
+        margin 0.36s,
+        padding 0.36s,
+        visibility 0s 0.36s;
+}
+
+.tree-chapter.is-open .tree-lessons {
+    margin: 1px 0 7px 15px;
+    padding: 1px 0 1px 11px;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity 0.3s 60ms,
+        margin 0.36s,
+        padding 0.36s;
+}
+
+/* guide lines: one vertical line, a short tick to each lesson */
+.tree-lessons::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 17px;
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--line-strong);
+}
+
+.tree-lessons li {
+    position: relative;
+}
+
+.tree-lessons li::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    inset-inline-start: -11px;
+    width: 8px;
+    height: 1px;
+    background: var(--line-strong);
+}
+
+.tree-lesson {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 33px;
+    padding: 5px 8px 5px 9px;
+    border-radius: var(--r-ctl);
+    font-size: 13.8px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    transition: background-color 0.15s;
+}
+
+.tree-lesson:hover {
+    background: var(--hover);
+}
+
+.tree-lesson .icon {
+    font-size: 12.5px;
+    color: var(--ink-4);
+}
+
+.tree-lesson.is-soon {
+    color: var(--ink-4);
+}
+
+.tree-lesson.is-soon .icon {
+    color: var(--line-strong);
+}
+
+.tree-lesson.is-done .icon {
+    color: var(--coral);
+}
+
+.tree-lesson.is-active {
+    background: var(--coral-100);
+    color: var(--ink);
+    font-weight: 620;
+}
+
+.tree-lesson.is-active .icon {
+    color: var(--coral);
+    fill: var(--paper-raised);
+}
+
+.progress-pill {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: var(--shadow-card);
+    font-size: 13px;
+}
+
+.progress-pill strong {
+    font-weight: 700;
+    letter-spacing: -0.014em;
+}
+
+.progress-pill .meter {
+    flex: 1;
+}
+
+.progress-pill-count {
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.meter {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--paper-sunk-strong);
+}
+
+.meter > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--coral);
+    transition: width 0.5s;
+}
+
+@media (width < 1260px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        inset-inline-start: 0;
+        z-index: 70;
+        width: min(330px, 88vw);
+        padding: 12px 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+        border-inline-end: 1px solid var(--line);
+        background: var(--page);
+        visibility: hidden;
+        transform: translateX(-104%);
+        box-shadow: 18px 0 44px -18px #0006;
+        transition:
+            transform 0.26s cubic-bezier(0.4, 0, 1, 1),
+            visibility 0s 0.26s;
+    }
+
+    [dir="rtl"] .sidebar {
+        transform: translateX(104%);
+        box-shadow: -18px 0 44px -18px #0006;
+    }
+
+    .app.is-menu-open .sidebar {
+        visibility: visible;
+        transform: none;
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .tree-row {
+        min-height: 42px;
+    }
+
+    .tree-lesson {
+        min-height: 40px;
+    }
+}
+
+[dir="rtl"] .tree-caret {
+    transform: rotate(180deg);
+}
+
+[dir="rtl"] .tree-chapter.is-open .tree-caret {
+    transform: rotate(90deg);
+}

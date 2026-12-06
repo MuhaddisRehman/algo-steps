@@ -2,45 +2,24 @@ import type { ReactNode } from "react";
 import type { MessageKey } from "../lib/i18n";
 import type { NoteTone, StepKind, StepNote } from "../lessons/types";
 
+import { useEffect, useRef, useState } from "react";
+
 import { useLanguage } from "../lib/use-language";
 import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, BoltIcon, BulbIcon, InfoIcon } from "./icons";
 
+export type StepPage = { title: string; body: ReactNode; note?: StepNote };
+
 type StepCardProps = {
     index: number;
-    total: number;
     kind: StepKind;
-    title: string;
-    note?: StepNote;
+    /** Every step of the lesson. All are laid out in one grid cell, so the card keeps the
+     * tallest step's height and nothing below it moves. */
+    pages: StepPage[];
     nextLabel?: string;
     isNextLesson: boolean;
-    direction: "left" | "right";
     onBack: () => void;
     onNext: () => void;
-    children: ReactNode;
-    /** Every step of the lesson, laid out invisibly to fix the card's height. */
-    sizers: StepContentProps[];
 };
-
-export type StepContentProps = { title: string; body: ReactNode; note?: StepNote };
-
-function StepContent({ title, body, note }: StepContentProps) {
-    const tone = note?.tone ?? "notice";
-    return (
-        <>
-            <h2 className="step-title">{title}</h2>
-            {body}
-            {note ? (
-                <div className={`note note-${tone}`}>
-                    <span className="note-icon">{NOTE_ICON[tone]}</span>
-                    <div>
-                        <strong>{note.label}</strong>
-                        {note.text}
-                    </div>
-                </div>
-            ) : null}
-        </>
-    );
-}
 
 const KIND_KEY: Record<StepKind, MessageKey> = {
     concept: "kindConcept",
@@ -53,73 +32,102 @@ const KIND_KEY: Record<StepKind, MessageKey> = {
 };
 
 const NOTE_ICON: Record<NoteTone, ReactNode> = {
-    notice: <InfoIcon size={15} />,
-    warn: <AlertIcon size={15} />,
-    scale: <BoltIcon size={15} />,
-    idea: <BulbIcon size={15} />,
+    notice: <InfoIcon strokeWidth={2} />,
+    warn: <AlertIcon strokeWidth={2} />,
+    scale: <BoltIcon strokeWidth={2} />,
+    idea: <BulbIcon strokeWidth={2} />,
 };
+
+const LEAVE_MS = 160;
 
 export function StepCard({
     index,
-    total,
     kind,
-    title,
-    note,
+    pages,
     nextLabel,
     isNextLesson,
-    direction,
     onBack,
     onNext,
-    children,
-    sizers,
 }: StepCardProps) {
     const { t } = useLanguage();
+    const previous = useRef(index);
+    const [leaving, setLeaving] = useState<{ index: number; direction: "left" | "right" }>();
+
+    // the old page slides out one way while the new one slides in from the other side
+    useEffect(() => {
+        if (previous.current === index) return undefined;
+        setLeaving({
+            index: previous.current,
+            direction: index > previous.current ? "left" : "right",
+        });
+        previous.current = index;
+        const timer = window.setTimeout(() => setLeaving(undefined), LEAVE_MS);
+        return () => window.clearTimeout(timer);
+    }, [index]);
+
+    const enterFrom = leaving?.direction === "right" ? "left" : "right";
 
     return (
         <section className="card step-card fresh" aria-live="polite">
-            <div className="step-counter">
-                <span>
+            <header className="step-card-head">
+                <span className="eyebrow">
                     {t("stepShort")}{" "}
-                    <b key={index} className="tick">
+                    <b key={index} className="step-card-at tick">
                         {index + 1}
                     </b>{" "}
-                    / {total}
+                    / {pages.length}
                 </span>
-                <span key={kind} className={`kind kind-${kind}`}>
+                <span key={kind} className="chip chip-tag tick">
                     {t(KIND_KEY[kind])}
                 </span>
+            </header>
+            <div className="step-card-pages">
+                {pages.map((page, pageIndex) => {
+                    let className = "step-card-page";
+                    if (pageIndex === index) {
+                        className += " is-current";
+                        if (leaving) className += ` from-${enterFrom}`;
+                    } else if (leaving && pageIndex === leaving.index) {
+                        className += ` is-leaving to-${leaving.direction}`;
+                    }
+                    const tone = page.note?.tone ?? "notice";
+                    return (
+                        <article
+                            key={pageIndex}
+                            className={className}
+                            aria-hidden={pageIndex !== index}
+                        >
+                            <h2 className="step-card-title">{page.title}</h2>
+                            <div className="step-card-body">{page.body}</div>
+                            {page.note ? (
+                                <aside className={`note note-${tone}`}>
+                                    <span className="note-icon">{NOTE_ICON[tone]}</span>
+                                    <div>
+                                        <h3 className="eyebrow">{page.note.label}</h3>
+                                        <p>{page.note.text}</p>
+                                    </div>
+                                </aside>
+                            ) : null}
+                        </article>
+                    );
+                })}
             </div>
-            {/* every step sits in the same grid cell, so the card keeps the tallest step's height */}
-            <div className="step-pages">
-                {sizers.map((sizer, sizerIndex) => (
-                    <div
-                        key={`sizer-${sizerIndex}`}
-                        className="step-page step-sizer"
-                        aria-hidden="true"
-                    >
-                        <StepContent {...sizer} />
-                    </div>
-                ))}
-                <div key={index} className={`step-page from-${direction}`}>
-                    <StepContent title={title} body={children} note={note} />
-                </div>
-            </div>
-            <div className="step-nav">
-                <button className="button" onClick={onBack} disabled={index === 0}>
-                    <ArrowLeftIcon size={14} />
-                    {t("back")}
+            <footer className="step-card-nav">
+                <button className="btn" onClick={onBack} disabled={index === 0}>
+                    <ArrowLeftIcon strokeWidth={2.2} />
+                    <span>{t("back")}</span>
                 </button>
                 {nextLabel ? (
-                    <button className="button button-primary" onClick={onNext} title={nextLabel}>
-                        <span className="button-text">
+                    <button className="btn btn-primary" onClick={onNext} title={nextLabel}>
+                        <span>
                             {isNextLesson
                                 ? t("nextLesson", { title: nextLabel })
                                 : t("next", { title: nextLabel })}
                         </span>
-                        <ArrowRightIcon size={14} />
+                        <ArrowRightIcon strokeWidth={2.2} />
                     </button>
                 ) : null}
-            </div>
+            </footer>
         </section>
     );
 }

@@ -22,13 +22,16 @@ export function App() {
     const { recent, remember } = useRecentLessons();
     const languageState = useLanguageState();
     const [isFinderOpen, setIsFinderOpen] = useState(false);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const toastTimer = useRef<number>(undefined);
 
     const lesson = findLesson(first);
     const nextLesson = nextLessonAfter(lesson.id);
     const stepIndex = Math.max(0, Number(second ?? 1) - 1) || 0;
+
+    // the sidebar is a drawer on narrow screens; close it after picking a lesson
+    useEffect(() => setIsSidebarOpen(false), [lesson.id]);
 
     useEffect(() => {
         remember(lesson.id);
@@ -54,7 +57,7 @@ export function App() {
 
     return (
         <LanguageContext.Provider value={languageState}>
-            <div className="app">
+            <div className={`app${isSidebarOpen ? " is-menu-open" : ""}`}>
                 <TopBar
                     theme={theme}
                     isSidebarOpen={isSidebarOpen}
@@ -63,14 +66,12 @@ export function App() {
                     onOpenFinder={() => setIsFinderOpen(true)}
                     onToast={showToast}
                 />
-                <div className={`layout${isSidebarOpen ? "" : " is-collapsed"}`}>
-                    {isSidebarOpen ? (
-                        <CourseSidebar
-                            key={`chapter-${lesson.chapterId}`}
-                            currentLessonId={lesson.id}
-                            completed={completed}
-                        />
-                    ) : null}
+                <div className="workspace">
+                    <CourseSidebar
+                        key={`chapter-${lesson.chapterId}`}
+                        currentLessonId={lesson.id}
+                        completed={completed}
+                    />
                     {lesson.module ? (
                         <LessonPage
                             key={`lesson-${lesson.id}`}
@@ -88,6 +89,7 @@ export function App() {
                         />
                     )}
                 </div>
+                <div className="scrim" onClick={() => setIsSidebarOpen(false)} />
                 <Toast message={toast} />
                 {isFinderOpen ? (
                     <Finder recent={recent} onClose={() => setIsFinderOpen(false)} />

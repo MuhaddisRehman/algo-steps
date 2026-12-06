@@ -1,6 +1,5 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -159,7 +158,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Reading the text"
                 badge={`${Math.min(frame.index + 1, input.text.length)} / ${input.text.length}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "text"}
             >
                 <div className="cells" aria-label="Input text">
@@ -181,7 +179,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Waiting to close"
                 badge={`depth ${frame.stack.length}`}
-                icon={<ChartIcon size={15} />}
                 isHighlighted={panel === "stack"}
             >
                 <div className="cells">

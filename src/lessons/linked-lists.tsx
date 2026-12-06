@@ -6,7 +6,6 @@ import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { FloorArrow } from "../components/iso/floor-arrow";
 import { FloorText } from "../components/iso/floor-text";
 
@@ -133,7 +132,6 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Following the links"
                 badge={`${frame.hops} ${frame.hops === 1 ? "hop" : "hops"}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "chain"}
             >
                 <div className="cells">
@@ -148,11 +146,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     <span className="cell is-dead">null</span>
                 </div>
             </SidePanel>
-            <SidePanel
-                title="What it costs"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "cost"}
-            >
+            <SidePanel title="What it costs" isHighlighted={panel === "cost"}>
                 {[
                     ["Read item k", "walk k links", "O(n)"],
                     ["Add at the head", "two pointer writes", "O(1)"],

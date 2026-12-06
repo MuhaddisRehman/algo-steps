@@ -7,7 +7,6 @@ import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { pushes: number[] };
 
@@ -175,7 +174,6 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="The same heap as an array"
                 badge={`${frame.swaps} swaps`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "array"}
             >
                 <div className="cells">
@@ -192,11 +190,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     Children of slot i live at 2i + 1 and 2i + 2. No pointers needed.
                 </p>
             </SidePanel>
-            <SidePanel
-                title="What it costs"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "cost"}
-            >
+            <SidePanel title="What it costs" isHighlighted={panel === "cost"}>
                 {[
                     ["Peek at the smallest", "it is always the root", "O(1)"],
                     ["Push", "climb at most the height", "O(log n)"],

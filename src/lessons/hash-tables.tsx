@@ -7,7 +7,6 @@ import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { keys: number[]; lookup: number; buckets: number };
 
@@ -173,7 +172,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Buckets"
                 badge={`load ${(stored / input.buckets).toFixed(1)}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "buckets"}
             >
                 {frame.table.map((chain, bucket) => (
@@ -189,7 +187,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Lookup cost"
                 badge={`${frame.comparisons} ${frame.comparisons === 1 ? "compare" : "compares"}`}
-                icon={<ChartIcon size={15} />}
                 isHighlighted={panel === "cost"}
             >
                 <div className="stat-row">

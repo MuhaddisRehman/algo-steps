@@ -1,6 +1,5 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -190,7 +189,6 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Waiting their turn"
                 badge={`${frame.queue.length} queued`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "queue"}
             >
                 <div className="cells">
@@ -208,11 +206,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     Front → back. Visited so far: {frame.visited.join(" → ") || "none"}
                 </p>
             </SidePanel>
-            <SidePanel
-                title="Hops from A"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "distance"}
-            >
+            <SidePanel title="Hops from A" isHighlighted={panel === "distance"}>
                 {NODES.map(node => (
                     <div
                         key={node}

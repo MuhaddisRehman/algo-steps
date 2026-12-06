@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { ChartIcon, LayersIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -130,7 +129,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Pointers"
                 badge={`${frame.checks} ${frame.checks === 1 ? "check" : "checks"}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "pointers"}
             >
                 <div className="cells">
@@ -150,11 +148,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     })}
                 </div>
             </SidePanel>
-            <SidePanel
-                title="Checks compared"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "cost"}
-            >
+            <SidePanel title="Checks compared" isHighlighted={panel === "cost"}>
                 <div className="stat-row is-active">
                     <span>Two pointers</span>
                     <span key={frame.checks} className="stat-value tick">

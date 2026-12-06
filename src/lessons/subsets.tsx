@@ -8,7 +8,6 @@ import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorEdge } from "../components/iso/floor-edge";
 import { FloorText } from "../components/iso/floor-text";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { items: string[] };
 
@@ -162,7 +161,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="Subsets found"
                 badge={`${frame.found.length} / ${total}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "found"}
             >
                 <div className="cells">
@@ -179,11 +177,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     ))}
                 </div>
             </SidePanel>
-            <SidePanel
-                title="How fast it grows"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "growth"}
-            >
+            <SidePanel title="How fast it grows" isHighlighted={panel === "growth"}>
                 {[3, 10, 20, 30].map(count => (
                     <div className="stat-row" key={count}>
                         <span>{count} items</span>

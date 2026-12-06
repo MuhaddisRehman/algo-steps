@@ -7,7 +7,6 @@ import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Operation =
     | { kind: "set"; bit: number }
@@ -151,7 +150,6 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="In binary"
                 badge={`= ${frame.value}`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "binary"}
             >
                 <div className="stat-row is-active">
@@ -170,11 +168,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     {describe(frame.operation) || "A byte: eight switches."}
                 </p>
             </SidePanel>
-            <SidePanel
-                title="Cheat sheet"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "tricks"}
-            >
+            <SidePanel title="Cheat sheet" isHighlighted={panel === "tricks"}>
                 {[
                     ["Turn bit k on", "x | (1 << k)"],
                     ["Turn bit k off", "x & ~(1 << k)"],

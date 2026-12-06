@@ -1,6 +1,5 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { ChartIcon } from "../components/icons";
 import { SidePanel } from "../components/side-panel";
 import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
@@ -163,12 +162,7 @@ function Scene({ frame, frames }: SimulationProps<Input, Frame>) {
 function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
-            <SidePanel
-                title="Steps taken"
-                badge={`n = ${frame.size}`}
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "steps"}
-            >
+            <SidePanel title="Steps taken" isHighlighted={panel === "steps"}>
                 {GROWTHS.map(growth => (
                     <div
                         key={growth.id}
@@ -184,7 +178,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     </div>
                 ))}
                 <p className="muted" style={{ marginTop: 8 }}>
-                    One small cube is one step.
+                    Counted for <em>n</em> = {frame.size} items. One small cube is one step.
                 </p>
             </SidePanel>
         </>

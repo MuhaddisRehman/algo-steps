@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
 import type { AnyLesson } from "../lessons/types";
 import type { CourseLesson } from "../lessons";
@@ -22,12 +22,6 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
     const safeIndex = Math.min(Math.max(stepIndex, 0), steps.length - 1);
     const step = steps[safeIndex];
     const isLast = safeIndex === steps.length - 1;
-
-    const previousIndex = useRef(safeIndex);
-    const direction = safeIndex >= previousIndex.current ? "right" : "left";
-    useEffect(() => {
-        previousIndex.current = safeIndex;
-    }, [safeIndex]);
 
     useEffect(() => {
         if (isLast) onComplete(lesson.id);
@@ -68,15 +62,18 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
     const onNext = () =>
         isLast && nextLesson ? navigate(`${nextLesson.id}/1`) : goTo(safeIndex + 1);
     const { Scene, Side } = module;
-    const sizers = steps.map(item => ({ title: item.title, body: item.body, note: item.note }));
+    const pages = useMemo(
+        () => steps.map(item => ({ title: item.title, body: item.body, note: item.note })),
+        [steps]
+    );
 
     return (
         <>
-            <main className="centre">
+            <main className="card lesson">
                 <LessonHeader lesson={lesson} />
                 <Scene {...simulation} />
                 <StepTimeline
-                    labels={steps.map(item => item.short)}
+                    labels={steps.map(item => item.title)}
                     current={safeIndex}
                     onSelect={goTo}
                 />
@@ -84,19 +81,13 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
             <aside className="rail">
                 <StepCard
                     index={safeIndex}
-                    total={steps.length}
                     kind={step.kind}
-                    title={step.title}
-                    note={step.note}
+                    pages={pages}
                     nextLabel={nextLabel}
                     isNextLesson={isLast}
-                    direction={direction}
                     onBack={() => goTo(safeIndex - 1)}
                     onNext={onNext}
-                    sizers={sizers}
-                >
-                    {step.body}
-                </StepCard>
+                />
                 <PseudocodePanel
                     lines={module.pseudocode}
                     activeLines={module.activeLines(simulation.frame)}

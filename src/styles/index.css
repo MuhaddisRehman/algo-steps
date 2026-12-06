@@ -2,5 +2,9 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
 @import "./base.css";
+@import "./layout.css";
 @import "./top-bar.css";
+@import "./sidebar.css";
+@import "./lesson.css";
+@import "./rail.css";
 @import "./global.css";

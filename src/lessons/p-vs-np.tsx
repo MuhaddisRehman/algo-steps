@@ -8,7 +8,6 @@ import { Stage } from "../components/iso/stage";
 import { Shelf } from "../components/iso/shelf";
 import { SidePanel } from "../components/side-panel";
 import { SHELF } from "../components/iso/shelf-geometry";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { values: number[]; target: number; certificate: number[] };
 
@@ -86,7 +85,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title={frame.phase === "verify" ? "Checking an answer" : "Searching for one"}
                 badge={frame.phase === "verify" ? "1 check" : `${frame.tries} tries`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "work"}
             >
                 <div className="stat-row is-active">
@@ -102,11 +100,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     <span className="stat-value">{subsets}</span>
                 </div>
             </SidePanel>
-            <SidePanel
-                title="Check vs search"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "growth"}
-            >
+            <SidePanel title="Check vs search" isHighlighted={panel === "growth"}>
                 {[6, 20, 40, 60].map(count => (
                     <div className="stat-row" key={count}>
                         <span>

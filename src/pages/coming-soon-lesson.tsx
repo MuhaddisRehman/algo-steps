@@ -8,7 +8,7 @@ import { navigate } from "../lib/use-hash-route";
 import { useLanguage } from "../lib/use-language";
 import { SidePanel } from "../components/side-panel";
 import { LessonHeader } from "../components/lesson-header";
-import { ArrowRightIcon, InfoIcon } from "../components/icons";
+import { ArrowRightIcon } from "../components/icons";
 
 type ComingSoonLessonProps = { lesson: CourseLesson; nextLesson?: CourseLesson };
 
@@ -20,7 +20,7 @@ export function ComingSoonLesson({ lesson, nextLesson }: ComingSoonLessonProps) 
     const view = viewFor([{ x: 0, y: -0.6, z: 0, w: SLOTS * 1.3, d: 2.6, h: 1.2 }], 70, 40);
     return (
         <>
-            <main className="centre">
+            <main className="card lesson">
                 <LessonHeader lesson={lesson} />
                 <Stage view={view} label={`${lesson.title} (coming soon)`}>
                     <Shelf count={SLOTS} gap={1.3} />
@@ -34,28 +34,31 @@ export function ComingSoonLesson({ lesson, nextLesson }: ComingSoonLessonProps) 
             </main>
             <aside className="rail">
                 <section className="card step-card fresh">
-                    <h2 className="step-title">{t("soonTitle")}</h2>
-                    <p>
-                        <strong>{lesson.title}</strong>: {lesson.subtitle}.
-                    </p>
-                    <p className="muted">{t("soonBody")}</p>
+                    <header className="step-card-head">
+                        <span className="eyebrow">{t("soon")}</span>
+                    </header>
+                    <h2 className="step-card-title">{t("soonTitle")}</h2>
+                    <div className="step-card-body">
+                        <p>
+                            <strong>{lesson.title}</strong>: {lesson.subtitle}.
+                        </p>
+                        <p>{t("soonBody")}</p>
+                    </div>
                     {nextLesson ? (
-                        <div className="step-nav">
-                            <span />
+                        <footer className="step-card-nav">
                             <button
-                                className="button button-primary"
+                                className="btn btn-primary"
                                 onClick={() => navigate(`${nextLesson.id}/1`)}
+                                title={nextLesson.title}
                             >
-                                <span className="button-text">
-                                    {t("nextLesson", { title: nextLesson.title })}
-                                </span>
-                                <ArrowRightIcon size={14} />
+                                <span>{t("nextLesson", { title: nextLesson.title })}</span>
+                                <ArrowRightIcon strokeWidth={2.2} />
                             </button>
-                        </div>
+                        </footer>
                     ) : null}
                 </section>
-                <SidePanel title={lesson.chapter.title} icon={<InfoIcon size={15} />}>
-                    <p className="muted">
+                <SidePanel title={lesson.chapter.title}>
+                    <p className="side-note">
                         {t("lessonOf", { index: lesson.number, total: lesson.chapterSize })}
                     </p>
                 </SidePanel>

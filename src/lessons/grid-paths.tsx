@@ -6,7 +6,6 @@ import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { SidePanel } from "../components/side-panel";
-import { ChartIcon, LayersIcon } from "../components/icons";
 
 type Input = { rows: number; columns: number };
 
@@ -142,7 +141,6 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
             <SidePanel
                 title="The table"
                 badge={`${frame.fills} / ${input.rows * input.columns} cells`}
-                icon={<LayersIcon size={15} />}
                 isHighlighted={panel === "table"}
             >
                 <table className="dp-table">
@@ -167,11 +165,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                     </tbody>
                 </table>
             </SidePanel>
-            <SidePanel
-                title="Work compared"
-                icon={<ChartIcon size={15} />}
-                isHighlighted={panel === "cost"}
-            >
+            <SidePanel title="Work compared" isHighlighted={panel === "cost"}>
                 <div className="stat-row is-active">
                     <span>
                         Fill the table<small>one addition per cell</small>

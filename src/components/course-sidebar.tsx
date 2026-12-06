@@ -3,7 +3,7 @@ import { useState } from "react";
 import { COURSE } from "../lessons";
 import { useLanguage } from "../lib/use-language";
 import { CHAPTERS } from "../lessons/catalogue";
-import { CheckIcon, ChevronRightIcon, FileIcon, FolderIcon } from "./icons";
+import { FileIcon, FolderIcon, ChevronRightIcon } from "./icons";
 
 type CourseSidebarProps = { currentLessonId: string; completed: string[] };
 
@@ -13,7 +13,6 @@ export function CourseSidebar({ currentLessonId, completed }: CourseSidebarProps
     const [openChapters, setOpenChapters] = useState<string[]>(() =>
         currentChapter ? [currentChapter] : []
     );
-    const isOpen = (chapterId: string) => openChapters.includes(chapterId);
     const toggle = (chapterId: string) =>
         setOpenChapters(previous =>
             previous.includes(chapterId)
@@ -24,78 +23,80 @@ export function CourseSidebar({ currentLessonId, completed }: CourseSidebarProps
 
     return (
         <aside className="sidebar" aria-label={t("course")}>
-            <div className="sidebar-head">
-                {t("course")} <small>· {t("lessonsCount", { count: COURSE.length })}</small>
-            </div>
-            <div className="chapters">
+            <header className="sidebar-head">
+                <FolderIcon className="sidebar-icon" />
+                <h2>{t("course")}</h2>
+                <span>{t("lessonsCount", { count: COURSE.length })}</span>
+            </header>
+            <ul className="tree">
                 {CHAPTERS.map(chapter => {
                     const lessons = COURSE.filter(lesson => lesson.chapterId === chapter.id);
                     const chapterDone = lessons.filter(lesson =>
                         completed.includes(lesson.id)
                     ).length;
+                    const isOpen = openChapters.includes(chapter.id);
                     const isCurrent = chapter.id === currentChapter;
+                    let className = "tree-chapter";
+                    if (isOpen) className += " is-open";
+                    if (isCurrent) className += " is-current";
                     return (
-                        <div key={chapter.id}>
+                        <li key={chapter.id} className={className}>
                             <button
-                                className={`chapter-button${isCurrent ? " is-current" : ""}`}
-                                aria-expanded={isOpen(chapter.id)}
+                                className="tree-row"
+                                aria-expanded={isOpen}
                                 onClick={() => toggle(chapter.id)}
                             >
-                                <span className="chevron">
-                                    <ChevronRightIcon size={13} />
+                                <ChevronRightIcon className="tree-caret" strokeWidth={2.4} />
+                                <FolderIcon className="tree-folder" strokeWidth={1.7} />
+                                <span className="tree-title">
+                                    {chapter.number}. {chapter.title}
                                 </span>
-                                <span className="folder">
-                                    <FolderIcon size={15} />
-                                </span>
-                                <span className="chapter-name">
-                                    {chapter.number} {chapter.title}
-                                </span>
-                                <span className="chapter-count">
+                                <span className="tree-count">
                                     {chapterDone}/{lessons.length}
                                 </span>
                             </button>
-                            {isOpen(chapter.id) ? (
-                                <div className="chapter-lessons">
-                                    {lessons.map(lesson => (
-                                        <a
-                                            key={lesson.id}
-                                            className={`lesson-link${lesson.module ? "" : " is-soon"}`}
-                                            href={`#/${lesson.id}/1`}
-                                            aria-current={
-                                                lesson.id === currentLessonId ? "page" : undefined
-                                            }
-                                        >
-                                            <FileIcon size={14} />
-                                            <span>{lesson.title}</span>
-                                            {completed.includes(lesson.id) ? (
-                                                <span
-                                                    className="lesson-done"
-                                                    aria-label="completed"
+                            {/* always rendered so opening and closing can animate */}
+                            <div className="tree-fold">
+                                <ul className="tree-lessons" aria-hidden={!isOpen}>
+                                    {lessons.map(lesson => {
+                                        let lessonClass = "tree-lesson";
+                                        if (!lesson.module) lessonClass += " is-soon";
+                                        if (completed.includes(lesson.id))
+                                            lessonClass += " is-done";
+                                        if (lesson.id === currentLessonId)
+                                            lessonClass += " is-active";
+                                        return (
+                                            <li key={lesson.id}>
+                                                <a
+                                                    className={lessonClass}
+                                                    href={`#/${lesson.id}/1`}
+                                                    tabIndex={isOpen ? undefined : -1}
+                                                    aria-current={
+                                                        lesson.id === currentLessonId
+                                                            ? "page"
+                                                            : undefined
+                                                    }
                                                 >
-                                                    <CheckIcon size={13} />
-                                                </span>
-                                            ) : null}
-                                        </a>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </div>
+                                                    <FileIcon strokeWidth={1.8} />
+                                                    <span>{lesson.title}</span>
+                                                </a>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        </li>
                     );
                 })}
-            </div>
-            <div className="progress">
-                <div className="progress-label">
-                    <span>{t("progress")}</span>
-                    <span>
-                        {doneCount}/{COURSE.length}
-                    </span>
-                </div>
-                <div className="progress-track">
-                    <div
-                        className="progress-fill"
-                        style={{ width: `${(doneCount / COURSE.length) * 100}%` }}
-                    />
-                </div>
+            </ul>
+            <div className="progress-pill">
+                <strong>{t("progress")}</strong>
+                <span className="meter">
+                    <span style={{ width: `${(doneCount / COURSE.length) * 100}%` }} />
+                </span>
+                <span className="progress-pill-count">
+                    {doneCount} / {COURSE.length}
+                </span>
             </div>
         </aside>
     );
