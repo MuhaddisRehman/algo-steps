@@ -43,19 +43,38 @@
 }
 
 .iso-tag rect {
-    fill: var(--panel-raised);
-    stroke: var(--line);
+    fill: var(--tag-fill);
+    stroke: var(--tag-line);
+    stroke-width: 1.2px;
 }
 
 .iso-tag text {
-    fill: var(--text);
-    font-size: 13px;
-    font-weight: 600;
+    fill: var(--tag-text);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 560;
 }
 
-.iso-tag.is-accent rect {
-    fill: var(--accent);
-    stroke: var(--accent);
+.iso-tag-lead {
+    stroke: var(--tag-line);
+    stroke-width: 1.5px;
+}
+
+.iso-tag-dot {
+    fill: var(--floor-ink);
+    stroke: var(--stage);
+    stroke-width: 1.5px;
+    paint-order: stroke;
+}
+
+.iso-tag.is-accent rect,
+.iso-tag.is-accent .iso-tag-dot {
+    fill: var(--scene-coral-deep);
+    stroke: none;
+}
+
+.iso-tag.is-accent .iso-tag-lead {
+    stroke: var(--scene-coral-deep);
 }
 
 .iso-tag.is-accent text {

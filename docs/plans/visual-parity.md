@@ -99,3 +99,10 @@ done only when the numbers agree.
 
 0 → 1 (commit) → 2–4 (commit) → 5–7 (commit) → 8–9 (commit) → 10–11 (commit). Each commit
 follows the repo convention with no AI co-author line.
+
+## Status (7 Dec)
+
+Sections 0–11 done and checked against the original by measured sizes and side-by-side
+screenshots, in dark and light, at 1568, 1100 and 420px. Known, deliberate differences: our own
+name and logo, our own lesson text and scenes (block shapes stay ours; colours, hatching and tags
+follow the original's palette), and 71 "coming soon" lessons shown in muted text.

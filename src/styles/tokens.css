@@ -71,12 +71,17 @@
     --font: var(--font-sans);
     --mono: var(--font-mono);
 
-    /* isometric blocks (light) */
-    --block-top: #ffffff;
-    --block-left: #3a3d44;
-    --block-right: #e0573a;
-    --block-stripe: #f7d7cd;
-    --block-edge: #1d1e22;
+    /* isometric scene (light) */
+    --block-top: #faf8f3;
+    --block-left: #2a2b2f;
+    --block-right: #e2705a;
+    --block-stripe: #fbe2d8;
+    --block-edge: #2a2b2f;
+    --floor-ink: #2a2b2f;
+    --tag-fill: #2a2b2f;
+    --tag-line: transparent;
+    --tag-text: #f7f4ee;
+    --scene-coral-deep: #d6624b;
     --block-text: #1b1c20;
     --block-text-on-dark: #ece7df;
     --floor-line: var(--grid-line);
@@ -133,11 +138,16 @@
     --info: #6aa8ff;
     --info-soft: rgba(106, 168, 255, 0.14);
 
-    --block-top: #ece7df;
-    --block-left: #2a2c31;
-    --block-right: #f2694b;
-    --block-stripe: #f6d3c8;
-    --block-edge: #101114;
+    --block-top: #e6e3dc;
+    --block-left: #282a2f;
+    --block-right: #dd684f;
+    --block-stripe: #eac8bb;
+    --block-edge: #0f1012;
+    --floor-ink: #dcd9d2;
+    --tag-fill: #1c1d21;
+    --tag-line: #868990;
+    --tag-text: #f2f0eb;
+    --scene-coral-deep: #cd583f;
     --block-tint: #f4ad9b;
     --block-faded-top: rgba(150, 152, 158, 0.42);
     --block-faded-side: rgba(110, 112, 118, 0.3);

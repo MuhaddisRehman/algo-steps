@@ -60,7 +60,7 @@ function StripePattern({ id, base }: { id: string; base: string }) {
             patternTransform="rotate(-35)"
         >
             <rect width={9} height={9} style={{ fill: base }} />
-            <rect width={3.5} height={9} style={{ fill: "var(--block-stripe)", opacity: 0.55 }} />
+            <rect width={4.5} height={9} style={{ fill: "var(--block-stripe)", opacity: 0.92 }} />
         </pattern>
     );
 }
