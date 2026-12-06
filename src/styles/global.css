@@ -1749,3 +1749,34 @@ kbd {
         transition: none;
     }
 }
+
+.iso-arrow {
+    transition: opacity 0.35s;
+    animation: fresh-in 0.4s ease both;
+}
+
+.iso-arrow line,
+.iso-arrow polygon {
+    transition:
+        stroke 0.3s,
+        fill 0.3s;
+}
+
+.dp-table {
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+    width: 100%;
+}
+
+.dp-table td {
+    border: 1px solid var(--line);
+    text-align: center;
+    padding: 4px 0;
+    transition: background 0.3s;
+}
+
+.dp-table td.is-hot {
+    background: var(--accent);
+    color: #fff;
+}

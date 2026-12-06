@@ -2,6 +2,15 @@ import type { AnyLesson } from "./types";
 import type { CatalogueEntry, Chapter } from "./catalogue";
 
 import { bigO } from "./big-o";
+import { pVsNp } from "./p-vs-np";
+import { subsets } from "./subsets";
+import { gridPaths } from "./grid-paths";
+import { hashTables } from "./hash-tables";
+import { binaryHeaps } from "./binary-heaps";
+import { linkedLists } from "./linked-lists";
+import { bitsAndMasks } from "./bits-and-masks";
+import { binarySearchTrees } from "./binary-search-trees";
+import { intervalScheduling } from "./interval-scheduling";
 import { simpleSorts } from "./simple-sorts";
 import { twoPointers } from "./two-pointers";
 import { binarySearch } from "./binary-search";
@@ -12,10 +21,19 @@ import { breadthFirstSearch } from "./breadth-first-search";
 const BUILT: AnyLesson[] = [
     bigO,
     twoPointers,
+    linkedLists,
     balancedBrackets,
+    hashTables,
+    binarySearchTrees,
+    binaryHeaps,
     breadthFirstSearch,
     binarySearch,
     simpleSorts,
+    intervalScheduling,
+    subsets,
+    gridPaths,
+    bitsAndMasks,
+    pVsNp,
 ];
 
 const MODULES = new Map(BUILT.map(lesson => [lesson.id, lesson]));

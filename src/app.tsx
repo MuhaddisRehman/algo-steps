@@ -66,14 +66,14 @@ export function App() {
                 <div className={`layout${isSidebarOpen ? "" : " is-collapsed"}`}>
                     {isSidebarOpen ? (
                         <CourseSidebar
-                            key={lesson.chapterId}
+                            key={`chapter-${lesson.chapterId}`}
                             currentLessonId={lesson.id}
                             completed={completed}
                         />
                     ) : null}
                     {lesson.module ? (
                         <LessonPage
-                            key={lesson.id}
+                            key={`lesson-${lesson.id}`}
                             lesson={lesson}
                             module={lesson.module}
                             stepIndex={stepIndex}
@@ -81,7 +81,11 @@ export function App() {
                             onComplete={markComplete}
                         />
                     ) : (
-                        <ComingSoonLesson key={lesson.id} lesson={lesson} nextLesson={nextLesson} />
+                        <ComingSoonLesson
+                            key={`soon-${lesson.id}`}
+                            lesson={lesson}
+                            nextLesson={nextLesson}
+                        />
                     )}
                 </div>
                 <Toast message={toast} />

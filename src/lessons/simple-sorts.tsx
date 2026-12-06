@@ -329,6 +329,23 @@ export const simpleSorts: Lesson<Input, Frame> = {
                 tone: "warn",
             },
         },
+        {
+            title: "A close cousin: insertion sort",
+            short: "Insertion",
+            kind: "idea",
+            frame: TOUR.length - 1,
+            body: (
+                <p>
+                    Insertion sort takes each block in turn and slides it left until it fits among
+                    the blocks already sorted. It is also <strong>O(n²)</strong> in the worst case,
+                    but it does fewer swaps, and on nearly sorted input it is close to O(n).
+                </p>
+            ),
+            note: {
+                label: "NOTICE",
+                text: "Both are simple sorts: they only compare and swap neighbours.",
+            },
+        },
     ],
     activeLines: frame =>
         ({ start: [1, 2, 3], compare: [4, 5], swap: [6, 7], "pass-done": [2, 3], done: [8] })[
