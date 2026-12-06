@@ -14,10 +14,18 @@ type LessonPageProps = {
     module: AnyLesson;
     stepIndex: number;
     nextLesson?: CourseLesson;
+    completed: string[];
     onComplete: (lessonId: string) => void;
 };
 
-export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }: LessonPageProps) {
+export function LessonPage({
+    lesson,
+    module,
+    stepIndex,
+    nextLesson,
+    completed,
+    onComplete,
+}: LessonPageProps) {
     const { steps } = module;
     const safeIndex = Math.min(Math.max(stepIndex, 0), steps.length - 1);
     const step = steps[safeIndex];
@@ -70,7 +78,7 @@ export function LessonPage({ lesson, module, stepIndex, nextLesson, onComplete }
     return (
         <>
             <main className="card lesson">
-                <LessonHeader lesson={lesson} />
+                <LessonHeader lesson={lesson} completed={completed} />
                 <Scene {...simulation} />
                 <StepTimeline
                     labels={steps.map(item => item.title)}

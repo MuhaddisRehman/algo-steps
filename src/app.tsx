@@ -90,6 +90,7 @@ export function App() {
                             module={lesson.module}
                             stepIndex={stepIndex}
                             nextLesson={nextLesson}
+                            completed={completed}
                             onComplete={markComplete}
                         />
                     ) : (
@@ -97,6 +98,7 @@ export function App() {
                             key={`soon-${lesson.id}`}
                             lesson={lesson}
                             nextLesson={nextLesson}
+                            completed={completed}
                         />
                     )}
                 </div>

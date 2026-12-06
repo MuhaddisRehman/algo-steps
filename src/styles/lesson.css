@@ -64,9 +64,71 @@
     white-space: nowrap;
 }
 
+/* little staircase: one step per lesson in the chapter */
 .lesson-thumb {
+    --thumb-top: #faf8f3;
+    --thumb-riser: #f2eee7;
+    --thumb-blush: #fbe2d8;
+    --thumb-blush-deep: #f8d2c5;
+    --thumb-coral: var(--coral);
+    --thumb-coral-soft: var(--coral-200);
+    --thumb-ink: var(--ink);
+    --thumb-paper: var(--paper);
+    flex: none;
     width: 72px;
     height: 55px;
+    overflow: visible;
+}
+
+:root[data-theme="dark"] .lesson-thumb {
+    --thumb-top: #e6e3dc;
+    --thumb-riser: #d6d2ca;
+    --thumb-blush: #eac8bb;
+    --thumb-blush-deep: #dfb3a3;
+    --thumb-coral: #dd684f;
+    --thumb-coral-soft: #f2c6b9;
+    --thumb-ink: #282a2f;
+    --thumb-paper: #f2f0eb;
+}
+
+.lesson-thumb polygon {
+    stroke: var(--thumb-ink);
+    stroke-width: 1.15px;
+    stroke-linejoin: round;
+}
+
+.thumb-riser {
+    fill: var(--thumb-riser);
+}
+
+.thumb-tread {
+    fill: var(--thumb-top);
+}
+
+.thumb-blush {
+    fill: var(--thumb-blush);
+}
+
+.thumb-coral {
+    fill: var(--thumb-coral);
+}
+
+.thumb-step.is-done .thumb-tread {
+    fill: var(--thumb-blush-deep);
+}
+
+.thumb-step.is-current .thumb-tread {
+    fill: var(--thumb-coral);
+}
+
+.thumb-step.is-current .thumb-riser {
+    fill: var(--thumb-coral-soft);
+}
+
+.thumb-marker {
+    fill: var(--thumb-ink);
+    stroke: var(--thumb-paper);
+    stroke-width: 1.1px;
 }
 
 /* ---------- stage ---------- */
