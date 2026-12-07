@@ -2,7 +2,13 @@ import type { AnyLesson } from "../types";
 
 import { depthFirstSearch } from "../depth-first-search";
 import { breadthFirstSearch } from "../breadth-first-search";
+import { connectedComponents } from "../connected-components";
 import { graphRepresentation } from "../graph-representation";
 
 /** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [graphRepresentation, breadthFirstSearch, depthFirstSearch];
+export const LESSONS: AnyLesson[] = [
+    graphRepresentation,
+    breadthFirstSearch,
+    depthFirstSearch,
+    connectedComponents,
+];
