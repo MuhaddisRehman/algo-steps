@@ -10,9 +10,9 @@ import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";
 import { FloorText } from "../components/iso/floor-text";
 
-type Input = { keys: number[]; lookup: number; buckets: number };
+type Input = { keys: number[]; lookups: number[]; buckets: number };
 
-type Phase = "start" | "hash" | "place" | "collide" | "probe" | "found";
+type Phase = "start" | "hash" | "place" | "collide" | "probe" | "found" | "missing";
 
 type Frame = {
     table: number[][];
@@ -28,7 +28,7 @@ const GAP = 1.7;
 const CUBE = 1;
 const LAYER = 0.75;
 
-function makeFrames({ keys, lookup, buckets }: Input): Frame[] {
+function makeFrames({ keys, lookups, buckets }: Input): Frame[] {
     const table: number[][] = Array.from({ length: buckets }, () => []);
     const frames: Frame[] = [];
     const add = (
@@ -55,23 +55,23 @@ function makeFrames({ keys, lookup, buckets }: Input): Frame[] {
         table[bucket].push(key);
         add(isCollision ? "collide" : "place", key, bucket);
     }
-    const bucket = lookup % buckets;
-    add("hash", lookup, bucket);
-    for (let index = 0; index < table[bucket].length; index += 1) {
-        const isMatch = table[bucket][index] === lookup;
-        add(isMatch ? "found" : "probe", lookup, bucket, index, index + 1);
-        if (isMatch) break;
+    for (const lookup of lookups) {
+        const bucket = lookup % buckets;
+        add("hash", lookup, bucket);
+        let isFound = false;
+        for (let index = 0; index < table[bucket].length && !isFound; index += 1) {
+            isFound = table[bucket][index] === lookup;
+            add(isFound ? "found" : "probe", lookup, bucket, index, index + 1);
+        }
+        if (!isFound) add("missing", lookup, bucket, null, table[bucket].length);
     }
     return frames;
 }
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
-    const isIncoming = frame.phase === "hash";
+    const isIncoming = frame.phase === "hash" || frame.phase === "missing";
     return (
-        <Stage
-            label="Keys placed into buckets"
-            caption={`bucket = key mod ${input.buckets}`}
-        >
+        <Stage label="Keys placed into buckets" caption={`bucket = key mod ${input.buckets}`}>
             {frame.table.map((_, bucket) => (
                 <Block
                     key={`pad-${bucket}`}
@@ -131,7 +131,11 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
                     />
                     <Tag
                         at={[frame.bucket * GAP + CUBE, -1.9, 0.9]}
-                        text={`${frame.key} mod ${input.buckets} = ${frame.bucket}`}
+                        text={
+                            frame.phase === "missing"
+                                ? `bucket ${frame.bucket} has no ${frame.key}: missing`
+                                : `${frame.key} mod ${input.buckets} = ${frame.bucket}`
+                        }
                         offset={[70, -50]}
                         isAccent
                     />
@@ -180,7 +184,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
                 ))}
             </SidePanel>
             <SidePanel
-                title="Lookup cost"
+                title="Finding a key"
                 badge={countLabel(frame.comparisons, "compare")}
                 isHighlighted={panel === "cost"}
             >
@@ -199,9 +203,10 @@ const PHASE_LINES: Record<Phase, number[]> = {
     collide: [4],
     probe: [7, 8],
     found: [8],
+    missing: [6, 9],
 };
 
-const DEFAULT_INPUT: Input = { keys: [12, 9, 20, 17, 3], lookup: 17, buckets: 5 };
+const DEFAULT_INPUT: Input = { keys: [12, 9, 20, 17, 3], lookups: [17, 11], buckets: 5 };
 const TOUR = makeFrames(DEFAULT_INPUT);
 const at = frameFinder(TOUR, "hash-tables");
 
@@ -222,7 +227,7 @@ export const hashTables: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Skip the search entirely",
+            title: "Find without searching",
             short: "Buckets",
             kind: "problem",
             frame: 0,
@@ -234,9 +239,10 @@ export const hashTables: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Hash the key",
+            title: "Turn the key into a number",
             short: "Hash",
             kind: "concept",
+            badge: "Hash",
             frame: at(frame => frame.phase === "hash"),
             body: (
                 <p>
@@ -245,14 +251,15 @@ export const hashTables: Lesson<Input, Frame> = {
                 </p>
             ),
             note: {
-                label: "NOTICE",
-                text: "The same key always gives the same bucket. That is what makes lookups work.",
+                label: "THE ONE RULE",
+                text: "The same key must always give the same bucket. That is what makes lookups work.",
             },
         },
         {
-            title: "Fill the table",
+            title: "Store it there",
             short: "Insert",
             kind: "step",
+            badge: "Put",
             frame: at(frame => frame.phase === "place" && frame.key === 20),
             panel: "buckets",
             body: (
@@ -262,45 +269,53 @@ export const hashTables: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Two keys, one bucket",
-            short: "Collision",
-            kind: "warning",
+            title: "More keys",
+            short: "More keys",
+            kind: "step",
+            badge: "Put",
             frame: at(frame => frame.phase === "collide"),
             body: (
                 <p>
-                    17 mod 5 is also 2. Bucket 2 already holds 12, so 17 is chained on top of it.
-                    This is called a <strong>collision</strong>.
+                    17 mod 5 is also 2. Bucket 2 already holds 12, so 17 is stacked on top of it.
+                    Two keys in one bucket is a <strong>collision</strong>; the next lesson deals
+                    with it.
                 </p>
             ),
         },
         {
-            title: "Look up 17",
+            title: "Look one up",
             short: "Lookup",
             kind: "step",
-            frame: at(frame => frame.phase === "probe"),
-            body: (
-                <p>
-                    Hash 17 to bucket 2 and only look there. The first item is 12, not a match, so
-                    move up the chain.
-                </p>
-            ),
-        },
-        {
-            title: "Found in two compares",
-            short: "Found",
-            kind: "result",
-            frame: TOUR.length - 1,
+            badge: "Lookup",
+            frame: at(frame => frame.phase === "found"),
             panel: "cost",
             body: (
                 <p>
-                    The other buckets were never touched. With short chains, a lookup costs about
-                    the same however many keys are stored: <strong>O(1)</strong> on average.
+                    To find 17, hash it to bucket 2 and look only there. 12 is not a match, 17 is.
+                    The other buckets are never touched.
                 </p>
             ),
             note: {
-                label: "SCALE",
-                text: "If chains grow long, the table is resized so the load stays low.",
+                label: "COST",
+                text: "With short buckets a lookup is O(1) on average, however many keys are stored.",
                 tone: "scale",
+            },
+        },
+        {
+            title: "A miss is just as quick",
+            short: "Miss",
+            kind: "step",
+            badge: "Lookup",
+            frame: TOUR.length - 1,
+            body: (
+                <p>
+                    Is 11 stored? 11 mod 5 = 1, and bucket 1 is empty, so the answer is no straight
+                    away. A list would have had to check every key to say no.
+                </p>
+            ),
+            note: {
+                label: "NEXT",
+                text: "Collisions make buckets longer. Collision handling and resizing keep them short.",
             },
         },
     ],
