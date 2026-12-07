@@ -2,6 +2,7 @@ import type { AnyLesson } from "../types";
 
 import { arrays } from "../arrays";
 import { twoPointers } from "../two-pointers";
+import { dynamicArrays } from "../dynamic-arrays";
 
 /** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [arrays, twoPointers];
+export const LESSONS: AnyLesson[] = [arrays, dynamicArrays, twoPointers];
