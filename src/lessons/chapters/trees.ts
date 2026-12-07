@@ -2,6 +2,7 @@ import type { AnyLesson } from "../types";
 
 import { bstDeletion } from "../bst-deletion";
 import { binaryTrees } from "../binary-trees";
+import { balancedTrees } from "../balanced-trees";
 import { treeTraversals } from "../tree-traversals";
 import { binarySearchTrees } from "../binary-search-trees";
 import { lowestCommonAncestor } from "../lowest-common-ancestor";
@@ -13,4 +14,5 @@ export const LESSONS: AnyLesson[] = [
     lowestCommonAncestor,
     binarySearchTrees,
     bstDeletion,
+    balancedTrees,
 ];
