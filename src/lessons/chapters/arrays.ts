@@ -7,6 +7,7 @@ import { dynamicArrays } from "../dynamic-arrays";
 import { slidingWindow } from "../sliding-window";
 import { mergeIntervals } from "../merge-intervals";
 import { maximumSubarray } from "../maximum-subarray";
+import { patternMatching } from "../pattern-matching";
 
 /** Built lessons of this chapter, in course order. */
 export const LESSONS: AnyLesson[] = [
@@ -17,4 +18,5 @@ export const LESSONS: AnyLesson[] = [
     prefixSums,
     maximumSubarray,
     mergeIntervals,
+    patternMatching,
 ];
