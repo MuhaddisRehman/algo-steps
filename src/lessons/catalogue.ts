@@ -114,7 +114,7 @@ const OUTLINE: Record<string, Row[]> = {
             "Binary Search on the Answer",
             "Search a range of possible answers",
         ],
-        ["simple-sorts", "Simple Sorts", "Swapping neighbours into order"],
+        ["simple-sorts", "Simple Sorts", "Select the smallest, insert in place"],
         ["merge-sort", "Merge Sort", "Split, sort halves, merge"],
         ["quick-sort", "Quick Sort", "Partition around a pivot"],
         ["quickselect", "Quickselect", "The k-th item without full sorting"],
