@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { bellmanFord } from "../bellman-ford";
 import { shortestPaths } from "../shortest-paths";
 import { cycleDetection } from "../cycle-detection";
 import { topologicalSort } from "../topological-sort";
@@ -19,4 +20,5 @@ export const LESSONS: AnyLesson[] = [
     topologicalSort,
     stronglyConnectedComponents,
     shortestPaths,
+    bellmanFord,
 ];
