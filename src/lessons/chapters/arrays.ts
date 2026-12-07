@@ -1,9 +1,10 @@
 import type { AnyLesson } from "../types";
 
 import { arrays } from "../arrays";
+import { prefixSums } from "../prefix-sums";
 import { twoPointers } from "../two-pointers";
 import { dynamicArrays } from "../dynamic-arrays";
 import { slidingWindow } from "../sliding-window";
 
 /** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [arrays, dynamicArrays, twoPointers, slidingWindow];
+export const LESSONS: AnyLesson[] = [arrays, dynamicArrays, twoPointers, slidingWindow, prefixSums];
