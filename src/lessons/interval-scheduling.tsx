@@ -134,9 +134,9 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
             <SidePanel
-                title="Booked"
+                title="The room"
                 badge={`${frame.taken.length} kept`}
-                isHighlighted={panel === "booked"}
+                isHighlighted={panel === "room"}
             >
                 <CellRow
                     cells={frame.taken.map(name => ({
@@ -223,30 +223,31 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Greedy: finish first",
-            short: "Sort",
+            title: "A rule that sounds right",
+            short: "Wrong turn",
+            kind: "warning",
+            badge: "Wrong turn",
+            frame: 0,
+            body: (
+                <p>
+                    Why not take whatever starts first? C starts at 0, but it runs until 6 and
+                    blocks five other meetings. Following that rule fits only two meetings, C and G.
+                    Taking the shortest meeting first can also lose.
+                </p>
+            ),
+        },
+        {
+            title: "Whichever finishes first",
+            short: "Rule",
             kind: "idea",
-            frame: at(frame => frame.phase === "sorted"),
+            badge: "Rule",
+            frame: at(frame => frame.phase === "take"),
             panel: "order",
             body: (
                 <p>
-                    Sort the meetings by when they <strong>end</strong>. The meeting that ends
-                    earliest leaves the most time for everything else.
-                </p>
-            ),
-            note: {
-                label: "NOTICE",
-                text: "Sorting by start time or by length looks reasonable but can lose.",
-            },
-        },
-        {
-            title: "Take the earliest finish",
-            short: "Take A",
-            kind: "step",
-            frame: at(frame => frame.phase === "take"),
-            body: (
-                <p>
-                    A ends at 4, before every other meeting. Keep it. The room is now busy until 4.
+                    Sort the meetings by when they <strong>end</strong> and take the first one. A
+                    ends at 4, before every other meeting, so it leaves the most time for the rest.
+                    The room is busy until 4.
                 </p>
             ),
         },
@@ -263,28 +264,34 @@ export const intervalScheduling: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Keep going down the list",
-            short: "Take D",
+            title: "One pass to the end",
+            short: "Take H",
             kind: "step",
-            frame: at(frame => frame.phase === "take" && frame.current === "D"),
-            panel: "booked",
-            body: <p>C overlaps too. D starts at 5, after A ended, so it is kept. Busy until 7.</p>,
+            frame: at(frame => frame.phase === "take" && frame.current === "H"),
+            panel: "room",
+            body: (
+                <p>
+                    C overlaps too. D starts at 5, after A ended, so it is kept until 7. E, F and G
+                    all start before 7 and are skipped. H starts at 8: kept.
+                </p>
+            ),
         },
         {
-            title: "Three meetings, the most possible",
+            title: "Why it cannot be beaten",
             short: "Done",
             kind: "result",
             frame: TOUR.length - 1,
             body: (
                 <p>
-                    A, D and H. No schedule can fit four. One sort and one pass:{" "}
-                    <strong>O(n log n)</strong>.
+                    A, D and H: three meetings, and no schedule fits four. Any best schedule can
+                    swap its first meeting for the earliest finisher without losing a slot, and the
+                    same argument repeats for the rest.
                 </p>
             ),
             note: {
-                label: "WHY IT WORKS",
-                text: "Any best schedule can swap its first meeting for the earliest finisher without losing a slot.",
-                tone: "idea",
+                label: "COST",
+                text: "One sort and one pass: O(n log n).",
+                tone: "scale",
             },
         },
     ],
