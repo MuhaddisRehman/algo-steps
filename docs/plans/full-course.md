@@ -13,7 +13,7 @@ to its designer, and the project's own CLAUDE.md forbids it). Everything else ma
 same lessons, order, step count per lesson, step kinds, scene idea, side panels and notes, with
 explanations and pseudocode written for this project.
 
-Original step counts (audited 7 Dec, total 633) are the target; e.g. memory 7, recursion 7, arrays 6,
+Original step counts (audited 7 Dec, total 529) are the target; e.g. memory 7, recursion 7, arrays 6,
 dynamic-arrays 7, matrices 5, reversing-a-list 8, deques 8, monotonic-stack 8, resizing 5,
 tree-traversals 5, breadth-first-search 5, simple-sorts 8, counting-radix-sort 8, subsets 5,
 edit-distance 5, bit-tricks 7; most others 6. The full list is saved with the audit (step 1).
@@ -77,5 +77,5 @@ original (dark/light), fix issues, then merge `--no-ff` and delete the branch. T
 - `pnpm exec tsc -b`, `pnpm lint`, `pnpm build` pass on `main` after each merge.
 - A Chrome script walks every lesson and every step on localhost and reports console errors or
   missing stages (`frameFinder` throws on a bad step, so a broken lesson fails loudly).
-- Finder footer reads "86 lessons · 633 steps", like the original; no lesson shows "coming soon".
+- Finder footer reads "86 lessons · 529 steps", like the original; no lesson shows "coming soon".
 - Spot-check each chapter side by side with the original at 1568 px, dark and light.
