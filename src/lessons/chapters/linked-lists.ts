@@ -1,6 +1,7 @@
 import type { AnyLesson } from "../types";
 
 import { fastSlow } from "../fast-slow";
+import { lruCache } from "../lru-cache";
 import { linkedLists } from "../linked-lists";
 import { reversingAList } from "../reversing-a-list";
 import { mergeSortedLists } from "../merge-sorted-lists";
@@ -13,4 +14,5 @@ export const LESSONS: AnyLesson[] = [
     fastSlow,
     reversingAList,
     mergeSortedLists,
+    lruCache,
 ];
