@@ -12,6 +12,8 @@ export type StepPage = { title: string; body: ReactNode; note?: StepNote };
 type StepCardProps = {
     index: number;
     kind: StepKind;
+    /** Replaces the kind's name in the badge when set. */
+    badge?: string;
     /** Every step of the lesson. All are laid out in one grid cell, so the card keeps the
      * tallest step's height and nothing below it moves. */
     pages: StepPage[];
@@ -43,6 +45,7 @@ const LEAVE_MS = 160;
 export function StepCard({
     index,
     kind,
+    badge,
     pages,
     nextLabel,
     isNextLesson,
@@ -77,8 +80,8 @@ export function StepCard({
                     </b>{" "}
                     / {pages.length}
                 </span>
-                <span key={kind} className="chip chip-tag tick">
-                    {t(KIND_KEY[kind])}
+                <span key={`${index}-${kind}`} className="chip chip-tag tick">
+                    {badge ?? t(KIND_KEY[kind])}
                 </span>
             </header>
             <div className="step-card-pages">

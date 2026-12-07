@@ -136,3 +136,27 @@ and remember to store my prompts
 ## 32. 2026-12-07 06:06:55
 
 go ahead
+
+## 33. 2026-12-07 06:15:56
+
+/plan it is still not complete I need everything from there to here every content
+
+## 34. 2026-12-07 06:20:29
+
+*(answer to "71 lessons are still coming soon (about 440 steps), and the deadline is Sun 13 Dec, with both videos still to make. How should I build them?")* Parallel agents (Recommended)
+
+## 35. 2026-12-07 06:20:29
+
+*(answer to "The project rules say lesson text, code and art must be our own, not copied from the original. So the new lessons would follow the original's topics, order and step counts, but with our own wording and scenes. OK?")* it doesn't to be our own just copy the content exactly it is our professor's site that he gave us to copy to test us how well we can use our ai agents
+
+## 36. 2026-12-07 06:29:40
+
+*(approved the plan "build every remaining lesson so AlgoSteps has the original's full course")*
+
+## 37. 2026-12-07 13:44:51
+
+/compact
+
+## 38. 2026-12-07 14:14:17
+
+next

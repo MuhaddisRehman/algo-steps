@@ -34,13 +34,15 @@ library.
   by `navigate()` in `src/lib/use-hash-route.ts`. `src/app.tsx` turns the route into a lesson and a
   step index, and renders `LessonPage` if the lesson has a module or `ComingSoonLesson` if not.
 - **Course model**: `src/lessons/catalogue.ts` holds the full outline (14 chapters, 86 lessons, with
-  ids, titles and subtitles). `src/lessons/index.ts` joins it with the built lesson modules in the
-  `BUILT` array to produce `COURSE`. The sidebar, finder, step counts and "Next lesson" links all
-  come from `COURSE`, so a new lesson only has to be added in those two places.
+  ids, titles and subtitles). Each chapter has a registry, `src/lessons/chapters/<chapter-id>.ts`,
+  whose `LESSONS` array lists its built lessons in course order; `src/lessons/index.ts` joins them
+  with the catalogue to produce `COURSE`. The sidebar, finder, step counts and "Next lesson" links
+  all come from `COURSE`, so a new lesson only needs its module and one line in its chapter file.
+  The step-by-step recipe for a lesson is `docs/plans/lesson-recipe.md`.
 - **Lesson modules** (`src/lessons/<id>.tsx`, typed by `Lesson<Input, Frame>` in `types.ts`):
   `makeFrames(input)` runs the real algorithm and records a snapshot (frame) after each meaningful
-  operation. Each entry in `steps` points at a frame index, has a `kind` badge and an optional note,
-  and can name a side `panel` to outline. `Scene` draws the frame on the stage, `Side` draws
+  operation. Each entry in `steps` points at a frame index, has a `kind` (shown as the badge unless
+  a custom `badge` text is given) and an optional note, and can name a side `panel` to outline. `Scene` draws the frame on the stage, `Side` draws
   `SidePanel` cards, and `activeLines(frame)` picks the pseudocode lines to highlight. Use
   `tourFrames` when the tour needs frames other than `makeFrames(input)`. The animation follows the
   frames, so put algorithm logic in `makeFrames` and not in the scene.
@@ -51,8 +53,10 @@ library.
   `StatRow`, with `countLabel` for plural badges.
 - **Isometric drawing**: `src/lib/iso.ts` has the projection maths (`project`, and face transforms
   for text lying on blocks). `src/components/iso/` has the drawing pieces (`Stage`, `Block`, `Shelf`
-  with the shared `SHELF` geometry, `Tag`, floor text, edges and arrows). Lessons build their
-  scenes from these.
+  with the shared `SHELF` geometry, `Tag`, floor text, edges and arrows) and larger shared pieces:
+  `BlockRow` (a row of values on a shelf), `GridBoard` (tables, boards, mazes) and `NodeGraph`
+  (trees, heaps, graphs), with their layout maths in `layout.ts`. Lessons build their scenes from
+  these.
 - **Camera**: lessons do not set a viewBox. `Stage` measures where each step's scene settles (a
   hidden copy with motion off), fits it to the stage's shape and eases there
   (`src/lib/use-fitted-view.ts`), capped so small scenes keep the same tag and text size.

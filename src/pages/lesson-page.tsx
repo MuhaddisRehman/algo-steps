@@ -90,6 +90,7 @@ export function LessonPage({
                 <StepCard
                     index={safeIndex}
                     kind={step.kind}
+                    badge={step.badge}
                     pages={pages}
                     nextLabel={nextLabel}
                     isNextLesson={isLast}

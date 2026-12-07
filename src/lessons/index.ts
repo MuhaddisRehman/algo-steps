@@ -1,39 +1,38 @@
 import type { AnyLesson } from "./types";
 import type { CatalogueEntry, Chapter } from "./catalogue";
 
-import { bigO } from "./big-o";
-import { pVsNp } from "./p-vs-np";
-import { subsets } from "./subsets";
-import { gridPaths } from "./grid-paths";
-import { hashTables } from "./hash-tables";
-import { binaryHeaps } from "./binary-heaps";
-import { linkedLists } from "./linked-lists";
-import { bitsAndMasks } from "./bits-and-masks";
-import { binarySearchTrees } from "./binary-search-trees";
-import { intervalScheduling } from "./interval-scheduling";
-import { simpleSorts } from "./simple-sorts";
-import { twoPointers } from "./two-pointers";
-import { binarySearch } from "./binary-search";
+import { LESSONS as bits } from "./chapters/bits";
 import { CATALOGUE, CHAPTERS } from "./catalogue";
-import { balancedBrackets } from "./balanced-brackets";
-import { breadthFirstSearch } from "./breadth-first-search";
+import { LESSONS as trees } from "./chapters/trees";
+import { LESSONS as heaps } from "./chapters/heaps";
+import { LESSONS as arrays } from "./chapters/arrays";
+import { LESSONS as graphs } from "./chapters/graphs";
+import { LESSONS as greedy } from "./chapters/greedy";
+import { LESSONS as hashing } from "./chapters/hashing";
+import { LESSONS as foundations } from "./chapters/foundations";
+import { LESSONS as linkedLists } from "./chapters/linked-lists";
+import { LESSONS as backtracking } from "./chapters/backtracking";
+import { LESSONS as stacksQueues } from "./chapters/stacks-queues";
+import { LESSONS as hardProblems } from "./chapters/hard-problems";
+import { LESSONS as sortingSearching } from "./chapters/sorting-searching";
+import { LESSONS as dynamicProgramming } from "./chapters/dynamic-programming";
 
+/** Every built lesson. Each chapter file lists its own, so lessons can be added in parallel. */
 const BUILT: AnyLesson[] = [
-    bigO,
-    twoPointers,
-    linkedLists,
-    balancedBrackets,
-    hashTables,
-    binarySearchTrees,
-    binaryHeaps,
-    breadthFirstSearch,
-    binarySearch,
-    simpleSorts,
-    intervalScheduling,
-    subsets,
-    gridPaths,
-    bitsAndMasks,
-    pVsNp,
+    ...foundations,
+    ...arrays,
+    ...linkedLists,
+    ...stacksQueues,
+    ...hashing,
+    ...trees,
+    ...heaps,
+    ...graphs,
+    ...sortingSearching,
+    ...greedy,
+    ...backtracking,
+    ...dynamicProgramming,
+    ...bits,
+    ...hardProblems,
 ];
 
 const MODULES = new Map(BUILT.map(lesson => [lesson.id, lesson]));
