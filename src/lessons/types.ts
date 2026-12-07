@@ -11,6 +11,9 @@ export type LessonStep = {
     /** Short label for the timeline under the stage. */
     short: string;
     kind: StepKind;
+    /** Text for the badge at the top of the step card, such as "Insert · 1 of 3". Defaults to the
+     * kind's name. */
+    badge?: string;
     body: ReactNode;
     note?: StepNote;
     /** Index into the tour frames shown while this step is open. */
