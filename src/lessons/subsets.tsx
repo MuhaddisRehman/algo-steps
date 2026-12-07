@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -62,20 +61,6 @@ function place(path: string, levels: number): [number, number] {
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const levels = input.items.length;
-    const view = viewFor(
-        [
-            {
-                x: -0.4,
-                y: -0.4,
-                z: 0,
-                w: 2 ** levels * LEAF_GAP + 0.4,
-                d: levels * LEVEL_GAP + 2,
-                h: 1.6,
-            },
-        ],
-        40,
-        30
-    );
     const onPath = (path: string) => frame.current !== null && frame.current.startsWith(path);
     const drawOrder = [...frame.visited].sort((a, b) => {
         const [ax, ay] = place(a, levels);
@@ -85,7 +70,6 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
 
     return (
         <Stage
-            view={view}
             label="Decision tree of take or leave"
             caption="left = leave it, right = take it"
         >

@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -40,15 +39,9 @@ function makeFrames({ values, target, certificate }: Input): Frame[] {
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values, target } = input;
-    const view = viewFor(
-        [{ x: -SHELF.margin, y: SHELF.back - 1.5, z: 0, w: values.length * GAP + 0.8, d: 5, h: 3 }],
-        50,
-        50
-    );
     const isGood = frame.phase === "verify" || frame.phase === "found";
     return (
         <Stage
-            view={view}
             label={`Pick numbers that add to ${target}`}
             caption={`target = ${target}`}
         >

@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { CellState } from "../components/cell-row";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -68,17 +67,9 @@ function verdictText(frame: Frame, text: string): string {
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const characters = [...input.text];
-    const view = viewFor(
-        [
-            { x: STACK_X - 0.3, y: -0.3, z: 0, w: 1.6, d: 1.6, h: 6.4 },
-            { x: 0, y: 0, z: 0, w: Math.max(characters.length, 6) * 1.05, d: 1, h: 0.6 },
-        ],
-        50,
-        20
-    );
 
     return (
-        <Stage view={view} label="Balanced brackets with a stack">
+        <Stage label="Balanced brackets with a stack">
             {/* the stack */}
             <Block
                 x={STACK_X - 0.3}

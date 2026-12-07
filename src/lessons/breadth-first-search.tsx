@@ -1,6 +1,5 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -105,11 +104,6 @@ function isSameEdge(edge: [string, string] | null, from: string, to: string): bo
 }
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
-    const view = viewFor(
-        [{ x: 0, y: 0, z: 0, w: 3 * SPACING + NODE_SIZE, d: 2 * SPACING + NODE_SIZE, h: 1.8 }],
-        60,
-        20
-    );
     const drawOrder = [...NODES].sort((left, right) => {
         const [leftX, leftY] = POSITIONS[left];
         const [rightX, rightY] = POSITIONS[right];
@@ -117,7 +111,7 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     });
 
     return (
-        <Stage view={view} label="Breadth-first search on a graph">
+        <Stage label="Breadth-first search on a graph">
             {EDGES.map(([from, to]) => {
                 const isTree = frame.parent[to] === from || frame.parent[from] === to;
                 return (

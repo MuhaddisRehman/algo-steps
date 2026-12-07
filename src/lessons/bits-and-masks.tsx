@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -74,16 +73,11 @@ function describe(operation: Operation | null): string {
 }
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
-    const view = viewFor(
-        [{ x: -0.4, y: MASK_Y - 0.4, z: 0, w: BITS * GAP + 0.4, d: 4.4, h: 1.6 }],
-        50,
-        50
-    );
     const bitX = (bit: number) => (BITS - 1 - bit) * GAP;
     const activeBit =
         frame.operation && frame.operation.kind !== "shift" ? frame.operation.bit : null;
     return (
-        <Stage view={view} label="Eight bits of one byte" caption="tall block = 1, flat block = 0">
+        <Stage label="Eight bits of one byte" caption="tall block = 1, flat block = 0">
             {Array.from({ length: BITS }, (_, bit) => (
                 <FloorText
                     key={`place-${bit}`}

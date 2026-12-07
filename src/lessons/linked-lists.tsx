@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -58,13 +57,12 @@ function makeFrames({ values, find, push, remove }: Input): Frame[] {
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
     const count = frame.nodes.length;
-    const view = viewFor([{ x: -0.6, y: -2.2, z: 0, w: 5 * SPACING + 1, d: 4.4, h: 2.4 }], 50, 30);
     const unlinkIndex = frame.phase === "unlink" ? frame.cursor : null;
     const isNewNode = frame.phase === "new-node";
     const xFor = (index: number) => (isNewNode ? index - 1 : index) * SPACING;
 
     return (
-        <Stage view={view} label="A singly linked list" caption="each node knows only the next one">
+        <Stage label="A singly linked list" caption="each node knows only the next one">
             {frame.nodes.map((node, index) => {
                 if (index === count - 1) return null;
                 const isSkipped = unlinkIndex !== null && index === unlinkIndex + 1;

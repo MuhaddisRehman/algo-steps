@@ -2,7 +2,6 @@ import type { Lesson, SimulationProps } from "./types";
 import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -56,33 +55,15 @@ const PAD_X = -4;
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values, target } = input;
-    const view = viewFor(
-        [
-            { x: PAD_X, y: SHELF.back, z: 0, w: 2, d: 2, h: 3.4 },
-            {
-                x: -SHELF.margin,
-                y: SHELF.back - 1,
-                z: 0,
-                w: values.length * GAP + 0.8,
-                d: 4.6,
-                h: 3.4,
-            },
-        ],
-        50,
-        40
-    );
     const isComparing =
         frame.middle !== null && (frame.phase === "look" || frame.phase === "found");
     const range: [number, number] | null = frame.low <= frame.high ? [frame.low, frame.high] : null;
     const isFound = frame.phase === "found";
     const targetX = isComparing && frame.middle !== null ? frame.middle * GAP : PAD_X + 0.5;
-    let targetY = isComparing ? -1.1 : SHELF.back + 0.5;
-    let targetZ = isComparing ? 2.7 : 1.9;
-    // once found, the target settles on top of the matching block
-    if (isFound) {
-        targetY = 0;
-        targetZ = SHELF.height + 1;
-    }
+    const targetY = isComparing ? 0 : SHELF.back + 0.5;
+    // it rests on its pad, hovers just above the middle block to compare, and lands once found
+    let targetZ = 0.45;
+    if (isComparing) targetZ = SHELF.height + (isFound ? 1 : 1.7);
     const targetBlock = (
         <Block
             key="target"
@@ -96,7 +77,7 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     );
 
     return (
-        <Stage view={view} label={`Binary search for ${target}`}>
+        <Stage label={`Binary search for ${target}`}>
             <Block
                 x={PAD_X}
                 y={SHELF.back}
@@ -109,8 +90,8 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
                 isStatic
             />
             <Shelf count={values.length} gap={GAP} range={range} />
-            {/* the target hovers behind the row, so it is drawn before it until it lands */}
-            {isFound ? null : targetBlock}
+            {/* on its pad the target sits behind the row, so it is drawn before it there */}
+            {isComparing ? null : targetBlock}
             {values.map((value, index) => {
                 const isOut = !isFound && (index < frame.low || index > frame.high);
                 const isMiddle =
@@ -154,7 +135,7 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
                     </>
                 )
             ) : null}
-            {isFound ? targetBlock : null}
+            {isComparing ? targetBlock : null}
             {frame.phase === "found" && frame.middle !== null ? (
                 <Tag
                     at={[frame.middle * GAP + 1, 0.5, SHELF.height + 0.5]}

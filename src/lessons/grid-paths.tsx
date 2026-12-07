@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -54,20 +53,6 @@ function heightFor(value: number): number {
 }
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
-    const view = viewFor(
-        [
-            {
-                x: -0.3,
-                y: -0.3,
-                z: 0,
-                w: input.columns * GAP + 0.3,
-                d: input.rows * GAP + 0.3,
-                h: heightFor(35) + 0.5,
-            },
-        ],
-        40,
-        40
-    );
     const cells = [];
     for (let row = 0; row < input.rows; row += 1)
         for (let column = 0; column < input.columns; column += 1) cells.push([row, column]);
@@ -80,7 +65,6 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
 
     return (
         <Stage
-            view={view}
             label="Counting paths through a grid"
             caption="moves: right or down only"
         >

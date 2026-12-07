@@ -2,7 +2,6 @@ import type { Lesson, SimulationProps } from "./types";
 import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -79,21 +78,6 @@ function pairLabel(frame: Frame): string {
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
     const count = frame.items.length;
-    const tallest = Math.max(...frame.items.map(item => item.value));
-    const view = viewFor(
-        [
-            {
-                x: -SHELF.margin,
-                y: SHELF.back - 1,
-                z: 0,
-                w: count * GAP + 0.8,
-                d: 4.4,
-                h: tallest * HEIGHT_PER_UNIT + 1.8,
-            },
-        ],
-        50,
-        30
-    );
     const positions = new Map(frame.items.map((item, index) => [item.id, index]));
     // Draw the block that steps out in front last, so nothing covers it.
     const drawOrder = [...frame.items].sort((left, right) => {
@@ -107,7 +91,7 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     });
 
     return (
-        <Stage view={view} label="Bubble sort" caption={`Pass ${frame.pass}`}>
+        <Stage label="Bubble sort" caption={`Pass ${frame.pass}`}>
             <Shelf count={count} gap={GAP} range={null} />
             {drawOrder.map(item => {
                 const index = positions.get(item.id) ?? 0;

@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -67,15 +66,9 @@ function makeFrames({ keys, lookup, buckets }: Input): Frame[] {
 }
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
-    const view = viewFor(
-        [{ x: -0.4, y: -2.6, z: 0, w: input.buckets * GAP + 0.4, d: 4.4, h: 3.6 }],
-        50,
-        30
-    );
     const isIncoming = frame.phase === "hash";
     return (
         <Stage
-            view={view}
             label="Keys placed into buckets"
             caption={`bucket = key mod ${input.buckets}`}
         >

@@ -2,7 +2,6 @@ import type { Lesson, SimulationProps } from "./types";
 import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -51,26 +50,11 @@ function verdict(input: Input, frame: Frame): string {
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values } = input;
-    const view = viewFor(
-        [
-            {
-                x: -SHELF.margin,
-                y: SHELF.back - 1,
-                z: 0,
-                w: values.length * GAP + 0.8,
-                d: 4.6,
-                h: 3.2,
-            },
-        ],
-        50,
-        40
-    );
     const isActive = frame.phase !== "missing";
     const range: [number, number] | null = isActive ? [frame.left, frame.right] : null;
 
     return (
         <Stage
-            view={view}
             label={`Find two numbers that add to ${input.target}`}
             caption={`target sum = ${input.target}`}
         >

@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -67,15 +66,10 @@ function makeFrames({ meetings }: Input): Frame[] {
 
 function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const rows = input.meetings.length;
-    const view = viewFor(
-        [{ x: -1.6, y: -0.4, z: 0, w: HOURS * HOUR + 1.8, d: rows * ROW + 1.6, h: 1.2 }],
-        40,
-        20
-    );
     const byName = new Map(input.meetings.map(meeting => [meeting.name, meeting]));
 
     return (
-        <Stage view={view} label="Meetings on a timeline" caption="pick by earliest finish">
+        <Stage label="Meetings on a timeline" caption="pick by earliest finish">
             {Array.from({ length: HOURS / 2 + 1 }, (_, step) => (
                 <FloorText
                     key={`hour-${step}`}
