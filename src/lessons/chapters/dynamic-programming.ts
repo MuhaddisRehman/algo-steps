@@ -1,6 +1,7 @@
 import type { AnyLesson } from "../types";
 
 import { knapsack } from "../knapsack";
+import { sequences } from "../sequences";
 import { gridPaths } from "../grid-paths";
 import { tabulation } from "../tabulation";
 import { coinChange } from "../coin-change";
@@ -15,4 +16,5 @@ export const LESSONS: AnyLesson[] = [
     knapsack,
     coinChange,
     longestIncreasingSubsequence,
+    sequences,
 ];
