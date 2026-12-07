@@ -147,9 +147,10 @@ export const pVsNp: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Checking is easy",
-            short: "Verify",
+            title: "Checking an answer is quick",
+            short: "Check",
             kind: "concept",
+            badge: "Check",
             frame: at(frame => frame.phase === "verify"),
             panel: "work",
             body: (
@@ -158,81 +159,72 @@ export const pVsNp: Lesson<Input, Frame> = {
                     work grows only a little as the list gets longer.
                 </p>
             ),
-            note: {
-                label: "NOTICE",
-                text: "Problems whose answers can be checked quickly form the class NP.",
-            },
         },
         {
-            title: "Finding is the hard part",
+            title: "Finding one is not",
             short: "Search",
             kind: "step",
-            frame: at(frame => frame.tries === 3),
-            body: (
-                <p>
-                    Without a hint, the obvious method is to try subsets one by one and add each up.
-                </p>
-            ),
-        },
-        {
-            title: "Try after try",
-            short: "Tries",
-            kind: "step",
+            badge: "Search",
             frame: at(frame => frame.tries === 11),
             panel: "work",
             body: (
                 <p>
-                    Most subsets miss: too small, or far too big because of 34. Nothing tells us
-                    which subsets to skip.
+                    Without a hint, the obvious method is to try subsets one by one and add each up.
+                    Most miss: too small, or far too big because of 34. Nothing tells us which
+                    subsets to skip.
                 </p>
             ),
         },
         {
-            title: "Found after 20 tries",
-            short: "Found",
-            kind: "result",
-            frame: TOUR.length - 1,
-            body: (
-                <p>
-                    The 20th subset is 4 + 5. With six numbers there were 63 subsets to try in the
-                    worst case.
-                </p>
-            ),
-        },
-        {
-            title: "Every extra number doubles it",
-            short: "Cost",
+            title: "The count explodes",
+            short: "Scale",
             kind: "cost",
+            badge: "Scale",
             frame: TOUR.length - 1,
             panel: "growth",
             body: (
                 <p>
-                    n numbers have 2ⁿ subsets. With 60 numbers that is about 10¹⁸ tries, while
-                    checking one answer stays tiny.
+                    The 20th subset is 4 + 5. Six numbers have 63 subsets to try, and every extra
+                    number doubles that. With 60 numbers it is about 10¹⁸ tries, while checking one
+                    answer stays tiny.
                 </p>
             ),
-            note: {
-                label: "SCALE",
-                text: "No known method solves subset-sum in polynomial time for every input.",
-                tone: "scale",
-            },
         },
         {
-            title: "The open question",
+            title: "P and NP",
             short: "P vs NP",
-            kind: "idea",
+            kind: "concept",
             frame: TOUR.length - 1,
             body: (
                 <p>
                     <strong>P</strong> holds problems we can solve quickly. <strong>NP</strong>{" "}
-                    holds problems we can check quickly. Is every quickly checkable problem also
-                    quickly solvable? Nobody knows.
+                    holds problems whose answers we can check quickly. Is every quickly checkable
+                    problem also quickly solvable?
                 </p>
             ),
             note: {
-                label: "WATCH OUT",
-                text: "A proof either way would change cryptography, which relies on some problems staying hard.",
+                label: "UNSOLVED",
+                text: "Nobody has proved it either way. A proof would change cryptography, which relies on some problems staying hard.",
                 tone: "warn",
+            },
+        },
+        {
+            title: "Knowing when to stop looking",
+            short: "In practice",
+            kind: "idea",
+            badge: "In practice",
+            frame: TOUR.length - 1,
+            body: (
+                <p>
+                    When a problem is known to be this hard, stop hunting for a fast exact method.
+                    Use a good-enough approximation, a heuristic, or a smarter search that works
+                    well on the inputs you actually have.
+                </p>
+            ),
+            note: {
+                label: "GOOD TO KNOW",
+                text: "Subset-sum, the travelling salesman and timetabling all belong to the same hard family.",
+                tone: "idea",
             },
         },
     ],

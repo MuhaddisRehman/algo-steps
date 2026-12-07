@@ -238,7 +238,7 @@ export const binarySearch: Lesson<Input, Frame> = {
         {
             title: "A sorted row",
             short: "A sorted row",
-            kind: "problem",
+            kind: "concept",
             frame: 0,
             body: (
                 <>
@@ -262,6 +262,7 @@ export const binarySearch: Lesson<Input, Frame> = {
             title: "Look in the middle",
             short: "Middle",
             kind: "step",
+            badge: "Compare",
             frame: at(frame => frame.phase === "look"),
             body: (
                 <p>
@@ -269,12 +270,14 @@ export const binarySearch: Lesson<Input, Frame> = {
                     but it is smaller than 34.
                 </p>
             ),
+            note: { label: "SO", text: "34 can only be to the right of 28." },
         },
         {
             title: "Drop the left half",
             panel: "space",
             short: "Drop left",
             kind: "step",
+            badge: "Narrow",
             frame: at(frame => frame.phase === "go-right"),
             body: (
                 <p>
@@ -282,12 +285,13 @@ export const binarySearch: Lesson<Input, Frame> = {
                     <code>low</code> past the middle. One look removed five blocks.
                 </p>
             ),
-            note: { label: "KEY IDEA", text: "Every look throws away half of what is left." },
+            note: { label: "NOTICE", text: "Every look throws away half of what is left." },
         },
         {
             title: "Middle again",
             short: "Middle again",
             kind: "step",
+            badge: "Compare",
             frame: at(frame => frame.phase === "look" && frame.looks === 2),
             body: (
                 <p>
@@ -295,11 +299,13 @@ export const binarySearch: Lesson<Input, Frame> = {
                     the middle is too big.
                 </p>
             ),
+            note: { label: "NOTICE", text: "The same rule works in both directions." },
         },
         {
             title: "Drop the right half",
             short: "Drop right",
             kind: "step",
+            badge: "Narrow",
             frame: at(frame => frame.phase === "go-left"),
             body: (
                 <p>
@@ -320,6 +326,7 @@ export const binarySearch: Lesson<Input, Frame> = {
                     looks instead of six for a left-to-right scan.
                 </p>
             ),
+            note: { label: "COMPARE", text: "Scanning grows with n. Halving grows with log n." },
         },
         {
             title: "Why it is fast",
@@ -333,6 +340,11 @@ export const binarySearch: Lesson<Input, Frame> = {
                     sorted items need at most 30 looks. That is <strong>O(log n)</strong>.
                 </p>
             ),
+            note: {
+                label: "SCALE",
+                text: "Doubling the data adds just one more look.",
+                tone: "scale",
+            },
         },
     ],
     activeLines: frame =>

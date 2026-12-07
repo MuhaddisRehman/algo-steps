@@ -193,7 +193,7 @@ export const subsets: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Every possible group",
+            title: "Every possible choice",
             short: "Problem",
             kind: "problem",
             frame: 0,
@@ -205,59 +205,36 @@ export const subsets: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Two choices per item",
+            title: "One decision at a time",
             short: "Choices",
             kind: "concept",
+            badge: "Choose",
             frame: at(frame => frame.current === "0"),
             body: (
                 <p>
                     Go through the items in order. For each one there are only two choices:{" "}
                     <strong>leave it</strong> (left branch) or <strong>take it</strong> (right
-                    branch).
+                    branch). Here we have just decided to leave a.
                 </p>
             ),
-            note: { label: "NOTICE", text: "Each level of the tree decides one item." },
         },
         {
-            title: "A full set of choices",
+            title: "A tree of choices",
             short: "First leaf",
             kind: "step",
+            badge: "Choose",
             frame: at(frame => frame.phase === "record"),
             panel: "found",
             body: (
                 <p>
-                    After deciding all three, we reach a leaf. Leaving everything gives the empty
-                    set, ∅. Record it.
+                    Each level of the tree decides one item. After all three decisions we reach a
+                    leaf. Leaving everything gives the empty set, ∅. Record it.
                 </p>
             ),
         },
         {
-            title: "Back up one level",
-            short: "Backtrack",
-            kind: "step",
-            frame: at(frame => frame.current === "01"),
-            body: (
-                <p>
-                    Return to the last decision and try the other branch. Undoing the latest choice
-                    and trying the next one is <strong>backtracking</strong>.
-                </p>
-            ),
-        },
-        {
-            title: "Now take a",
-            short: "Switch",
-            kind: "step",
-            frame: at(frame => frame.current === "1"),
-            body: (
-                <p>
-                    The whole left half is finished: every subset without a. Undo back to the root
-                    and take a instead.
-                </p>
-            ),
-        },
-        {
-            title: "All eight subsets",
-            short: "Done",
+            title: "The leaves are the answers",
+            short: "All eight",
             kind: "result",
             frame: TOUR.length - 1,
             panel: "found",
@@ -269,21 +246,23 @@ export const subsets: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "It doubles every time",
-            short: "Cost",
-            kind: "cost",
+            title: "Walking it: go back and try again",
+            short: "Backtrack",
+            kind: "step",
+            badge: "Backtrack",
             frame: TOUR.length - 1,
             panel: "growth",
             body: (
                 <p>
-                    n items give 2ⁿ subsets, so listing them all is <strong>O(2ⁿ)</strong>. 30 items
-                    already give over a billion.
+                    The walk never builds the whole tree at once. At a leaf it undoes the latest
+                    choice and tries the other branch. Undo, then try the next option: that is{" "}
+                    <strong>backtracking</strong>.
                 </p>
             ),
             note: {
-                label: "WATCH OUT",
-                text: "Backtracking pays off when you can cut a branch early, before reaching its leaves.",
-                tone: "warn",
+                label: "COST",
+                text: "n items give 2ⁿ subsets, so listing them all is O(2ⁿ). 30 items already give over a billion.",
+                tone: "scale",
             },
         },
     ],

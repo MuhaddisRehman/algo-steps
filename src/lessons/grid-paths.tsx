@@ -191,7 +191,7 @@ export const gridPaths: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "How many routes?",
+            title: "Only right, only down",
             short: "Problem",
             kind: "problem",
             frame: 0,
@@ -206,34 +206,32 @@ export const gridPaths: Lesson<Input, Frame> = {
             title: "The edges are easy",
             short: "Edges",
             kind: "step",
+            badge: "Base case",
             frame: atCell(0, 4),
             body: (
                 <p>
                     Along the top row there is only one way to reach each cell: keep going right.
-                    Each gets a <strong>1</strong>.
+                    Each gets a <strong>1</strong>. The left column works the same way.
                 </p>
             ),
         },
         {
-            title: "Every cell comes from two places",
-            short: "Recurrence",
+            title: "Arrive from above or from the left",
+            short: "Rule",
             kind: "concept",
+            badge: "Rule",
             frame: at(frame => frame.phase === "fill"),
             panel: "code",
             body: (
                 <p>
                     The robot arrives either from above or from the left. So the number of routes to
-                    a cell is the sum of those two cells.
+                    a cell is the sum of those two cells. Solve each small cell once and build
+                    bigger answers from it.
                 </p>
             ),
-            note: {
-                label: "KEY IDEA",
-                text: "Solve each small problem once, store it, and build bigger answers from it.",
-                tone: "idea",
-            },
         },
         {
-            title: "Fill row by row",
+            title: "Fill the row",
             short: "Fill",
             kind: "step",
             frame: atCell(2, 2),
@@ -241,26 +239,14 @@ export const gridPaths: Lesson<Input, Frame> = {
             body: (
                 <p>
                     Going row by row means the cells above and to the left are always ready. 3 from
-                    above plus 3 from the left makes 6.
+                    above plus 3 from the left makes 6. The counts grow fast toward the far corner.
                 </p>
             ),
         },
         {
-            title: "Taller blocks, more routes",
-            short: "Growth",
+            title: "The far corner",
+            short: "Corner",
             kind: "step",
-            frame: atCell(3, 2),
-            body: (
-                <p>
-                    The counts grow quickly toward the far corner, because routes from both
-                    directions keep adding up.
-                </p>
-            ),
-        },
-        {
-            title: "35 routes",
-            short: "Done",
-            kind: "result",
             frame: TOUR.length - 1,
             body: (
                 <p>
@@ -270,19 +256,19 @@ export const gridPaths: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Table beats brute force",
+            title: "One table, many questions",
             short: "Cost",
-            kind: "cost",
+            kind: "result",
             frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>
-                    Filling the table is <strong>O(rows × columns)</strong>. Walking every route
-                    grows exponentially as the grid gets bigger.
+                    Every cell now holds the number of routes to it, so the same table answers the
+                    question for any end point. Filling it is <strong>O(rows × columns)</strong>.
                 </p>
             ),
             note: {
-                label: "SCALE",
+                label: "COST",
                 text: "A 20 × 20 grid has about 35 billion routes, but only 400 cells to fill.",
                 tone: "scale",
             },

@@ -13,11 +13,11 @@ type Operation =
     | { kind: "set"; bit: number }
     | { kind: "clear"; bit: number }
     | { kind: "test"; bit: number }
-    | { kind: "shift" };
+    | { kind: "toggle"; bit: number };
 
 type Input = { start: number; operations: Operation[] };
 
-type Phase = "start" | "mask" | "apply" | "shift";
+type Phase = "start" | "mask" | "apply";
 
 type Frame = {
     value: number;
@@ -33,7 +33,6 @@ const GAP = 1.2;
 const MASK_Y = -2.2;
 
 function maskFor(operation: Operation): number {
-    if (operation.kind === "shift") return 0;
     const single = 1 << operation.bit;
     return operation.kind === "clear" ? ~single & 0xff : single;
 }
@@ -41,7 +40,7 @@ function maskFor(operation: Operation): number {
 function apply(value: number, operation: Operation): number {
     if (operation.kind === "set") return value | maskFor(operation);
     if (operation.kind === "clear") return value & maskFor(operation);
-    if (operation.kind === "shift") return (value << 1) & 0xff;
+    if (operation.kind === "toggle") return value ^ maskFor(operation);
     return value;
 }
 
@@ -49,11 +48,6 @@ function makeFrames({ start, operations }: Input): Frame[] {
     let value = start;
     const frames: Frame[] = [{ value, mask: null, phase: "start", operation: null, isOn: null }];
     for (const operation of operations) {
-        if (operation.kind === "shift") {
-            value = apply(value, operation);
-            frames.push({ value, mask: null, phase: "shift", operation, isOn: null });
-            continue;
-        }
         const mask = maskFor(operation);
         frames.push({ value, mask, phase: "mask", operation, isOn: null });
         const isOn = operation.kind === "test" ? (value & mask) !== 0 : null;
@@ -67,15 +61,13 @@ const binary = (value: number) => value.toString(2).padStart(BITS, "0");
 
 function describe(operation: Operation | null): string {
     if (!operation) return "";
-    if (operation.kind === "shift") return "value << 1";
-    const symbol = { set: "|", clear: "&", test: "&" }[operation.kind];
+    const symbol = { set: "|", clear: "&", test: "&", toggle: "^" }[operation.kind];
     return `value ${symbol} ${binary(maskFor(operation))}`;
 }
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
     const bitX = (bit: number) => (BITS - 1 - bit) * GAP;
-    const activeBit =
-        frame.operation && frame.operation.kind !== "shift" ? frame.operation.bit : null;
+    const activeBit = frame.operation ? frame.operation.bit : null;
     return (
         <Stage label="Eight bits of one byte" caption="tall block = 1, flat block = 0">
             {Array.from({ length: BITS }, (_, bit) => (
@@ -159,7 +151,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
                     ["Turn bit k on", "x | (1 << k)"],
                     ["Turn bit k off", "x & ~(1 << k)"],
                     ["Is bit k on?", "x & (1 << k)"],
-                    ["Double", "x << 1"],
+                    ["Flip bit k", "x ^ (1 << k)"],
                 ].map(([name, code]) => (
                     <StatRow key={name} label={name} value={code} />
                 ))}
@@ -170,18 +162,17 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
 
 function linesFor(frame: Frame): number[] {
     if (!frame.operation) return [1];
-    if (frame.operation.kind === "shift") return [8];
-    const base = { set: 2, clear: 4, test: 6 }[frame.operation.kind];
+    const base = { test: 2, set: 4, clear: 6, toggle: 8 }[frame.operation.kind];
     return frame.phase === "mask" ? [base] : [base + 1];
 }
 
 const DEFAULT_INPUT: Input = {
     start: 44,
     operations: [
+        { kind: "test", bit: 5 },
         { kind: "set", bit: 0 },
         { kind: "clear", bit: 3 },
-        { kind: "test", bit: 5 },
-        { kind: "shift" },
+        { kind: "toggle", bit: 6 },
     ],
 };
 const TOUR = makeFrames(DEFAULT_INPUT);
@@ -191,13 +182,14 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
     id: "bits-and-masks",
     pseudocode: [
         "x = 0b00101100          # 44",
+        "mask = 1 << 5",
+        "on = (x & mask) != 0    # test bit 5",
         "mask = 1 << 0",
         "x = x | mask            # set bit 0",
         "mask = ~(1 << 3)",
         "x = x & mask            # clear bit 3",
-        "mask = 1 << 5",
-        "on = (x & mask) != 0    # test bit 5",
-        "x = x << 1              # shift left",
+        "mask = 1 << 6",
+        "x = x ^ mask            # flip bit 6",
     ],
     input: DEFAULT_INPUT,
     makeFrames,
@@ -216,23 +208,24 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Pick bits with a mask",
-            short: "Mask",
-            kind: "concept",
-            frame: at(frame => frame.phase === "mask"),
+            title: "A mask points at one bit",
+            short: "Test",
+            kind: "step",
+            badge: "Test",
+            frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "test"),
             body: (
                 <p>
-                    A <strong>mask</strong> is a second number with 1s only where we want to act. To
-                    touch bit 0, the mask is 1 {"<<"} 0.
+                    A <strong>mask</strong> is a second number with a 1 only where we want to look.
+                    x & (1 {"<<"} 5) is zero unless bit 5 is on. Here it is 32, so bit 5 is on.
                 </p>
             ),
-            note: { label: "NOTICE", text: "One instruction works on all eight bits at once." },
         },
         {
-            title: "OR turns a bit on",
+            title: "OR switches a bit on",
             short: "Set",
             kind: "step",
-            frame: at(frame => frame.phase === "apply"),
+            badge: "Set",
+            frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "set"),
             body: (
                 <p>
                     x | mask keeps every bit that was on and switches on the masked bit. 44 becomes{" "}
@@ -241,9 +234,10 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "AND with a hole turns a bit off",
+            title: "AND with the opposite switches it off",
             short: "Clear",
             kind: "step",
+            badge: "Clear",
             frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "clear"),
             body: (
                 <p>
@@ -253,44 +247,33 @@ export const bitsAndMasks: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "AND reads a single bit",
-            short: "Test",
+            title: "XOR flips",
+            short: "Toggle",
             kind: "step",
-            frame: at(frame => frame.phase === "apply" && frame.operation?.kind === "test"),
+            badge: "Toggle",
+            frame: TOUR.length - 1,
             panel: "tricks",
             body: (
                 <p>
-                    x & (1 {"<<"} 5) is zero unless bit 5 is on. Here it is 32, not zero, so bit 5
-                    is on.
+                    x ^ mask turns the masked bit over: a 0 becomes 1 and a 1 becomes 0. Bit 6 was
+                    off, so 37 becomes <strong>101</strong>. Doing it again would undo it.
                 </p>
             ),
         },
         {
-            title: "Shift moves every bit",
-            short: "Shift",
-            kind: "step",
-            frame: TOUR.length - 1,
-            body: (
-                <p>
-                    x {"<<"} 1 slides every bit one place left, which doubles the number: 37 becomes{" "}
-                    <strong>74</strong>.
-                </p>
-            ),
-        },
-        {
-            title: "Constant time, tiny space",
+            title: "Eight answers in a byte",
             short: "Cost",
-            kind: "cost",
+            kind: "result",
             frame: TOUR.length - 1,
-            panel: "tricks",
+            panel: "binary",
             body: (
                 <p>
-                    Each operation is a single CPU instruction: <strong>O(1)</strong>. Eight
-                    yes-or-no flags fit in one byte.
+                    One byte holds eight yes-or-no flags, and each test, set, clear or flip is a
+                    single CPU instruction: <strong>O(1)</strong>.
                 </p>
             ),
             note: {
-                label: "SCALE",
+                label: "COST",
                 text: "A 64-bit integer holds a set of up to 64 items, and AND and OR work on all of them in one step.",
                 tone: "scale",
             },
