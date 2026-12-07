@@ -4,6 +4,7 @@ import { unionFind } from "../union-find";
 import { bellmanFord } from "../bellman-ford";
 import { floydWarshall } from "../floyd-warshall";
 import { shortestPaths } from "../shortest-paths";
+import { primsAlgorithm } from "../prims-algorithm";
 import { cycleDetection } from "../cycle-detection";
 import { topologicalSort } from "../topological-sort";
 import { depthFirstSearch } from "../depth-first-search";
@@ -27,4 +28,5 @@ export const LESSONS: AnyLesson[] = [
     floydWarshall,
     unionFind,
     minimumSpanningTrees,
+    primsAlgorithm,
 ];
