@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { kmp } from "../kmp";
 import { arrays } from "../arrays";
 import { prefixSums } from "../prefix-sums";
 import { twoPointers } from "../two-pointers";
@@ -19,4 +20,5 @@ export const LESSONS: AnyLesson[] = [
     maximumSubarray,
     mergeIntervals,
     patternMatching,
+    kmp,
 ];
