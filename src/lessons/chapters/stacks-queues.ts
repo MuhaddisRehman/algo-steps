@@ -4,6 +4,7 @@ import { deques } from "../deques";
 import { queues } from "../queues";
 import { stacks } from "../stacks";
 import { circularBuffer } from "../circular-buffer";
+import { monotonicQueue } from "../monotonic-queue";
 import { monotonicStack } from "../monotonic-stack";
 import { balancedBrackets } from "../balanced-brackets";
 
@@ -15,4 +16,5 @@ export const LESSONS: AnyLesson[] = [
     circularBuffer,
     deques,
     monotonicStack,
+    monotonicQueue,
 ];
