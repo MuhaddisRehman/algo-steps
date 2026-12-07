@@ -238,7 +238,7 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Ripples from a start",
+            title: "Nearest first",
             short: "Start",
             kind: "problem",
             frame: 0,
@@ -251,55 +251,47 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "Take from the front",
-            short: "Visit A",
-            kind: "step",
-            frame: at(frame => frame.phase === "visit"),
-            body: <p>The queue holds only A. Take it from the front and look at its roads.</p>,
-        },
-        {
-            title: "Queue new neighbours",
+            title: "The first ring",
             panel: "queue",
-            short: "Neighbours",
+            short: "Ring 1",
             kind: "step",
             frame: at(frame => frame.edge?.[1] === "C"),
             body: (
                 <p>
-                    B and C have not been seen yet. Give them distance 1 and add them to the{" "}
-                    <strong>back</strong> of the queue.
+                    Take A from the queue and look along its roads. B and C are new, so they get
+                    distance 1 and join the <strong>back</strong> of the queue. They are marked as
+                    seen the moment they are queued.
                 </p>
             ),
-            note: {
-                label: "KEY IDEA",
-                text: "Mark a node when it is queued, so it is never queued twice.",
-            },
         },
         {
-            title: "First in, first out",
+            title: "The queue keeps the order",
             short: "FIFO",
             kind: "step",
             frame: at(frame => frame.edge?.[1] === "E"),
             body: (
                 <p>
                     B leaves the queue next, because it came in first. Its new neighbours D and E
-                    get distance 2 and join behind C.
+                    get distance 2 and wait behind C, so the whole first ring is finished before the
+                    second starts.
                 </p>
             ),
         },
         {
-            title: "Layer by layer",
-            short: "Layers",
+            title: "Seen means skip",
+            short: "Skip",
             kind: "step",
-            frame: at(frame => frame.edge?.[1] === "G"),
+            frame: at(frame => frame.phase === "visit" && frame.current === "E"),
+            panel: "distance",
             body: (
                 <p>
-                    Every distance-1 node is visited before any distance-2 node. G is found from D
-                    and gets distance 3. When E and F later see G, it is already marked.
+                    E's roads lead to B, C and G. All three already have a distance, so E adds
+                    nothing. Without this check, nodes would be queued again and again.
                 </p>
             ),
         },
         {
-            title: "Fewest hops to everywhere",
+            title: "Fewest edges",
             panel: "distance",
             short: "Done",
             kind: "result",
@@ -307,14 +299,14 @@ export const breadthFirstSearch: Lesson<Input, Frame> = {
             body: (
                 <p>
                     The queue is empty. Each distance is the fewest roads from A, and the orange
-                    edges form the shortest-path tree. Every node and edge is handled once:{" "}
-                    <strong>O(V + E)</strong>.
+                    edges form the shortest-path tree. For weighted roads, use Dijkstra's algorithm
+                    instead.
                 </p>
             ),
             note: {
-                label: "LIMIT",
-                text: "Fewest hops only. For weighted roads, use Dijkstra's algorithm.",
-                tone: "warn",
+                label: "COST",
+                text: "Every node is queued once and every edge looked at once or twice: O(V + E).",
+                tone: "scale",
             },
         },
     ],
