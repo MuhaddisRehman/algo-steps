@@ -1,18 +1,13 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { fastSlow } from "../fast-slow";
-import { lruCache } from "../lru-cache";
-import { linkedLists } from "../linked-lists";
-import { reversingAList } from "../reversing-a-list";
-import { mergeSortedLists } from "../merge-sorted-lists";
-import { doublyLinkedLists } from "../doubly-linked-lists";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [
-    linkedLists,
-    doublyLinkedLists,
-    fastSlow,
-    reversingAList,
-    mergeSortedLists,
-    lruCache,
-];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "linked-lists": () => import("../linked-lists").then(module => module.linkedLists),
+    "doubly-linked-lists": () =>
+        import("../doubly-linked-lists").then(module => module.doublyLinkedLists),
+    "fast-slow": () => import("../fast-slow").then(module => module.fastSlow),
+    "reversing-a-list": () => import("../reversing-a-list").then(module => module.reversingAList),
+    "merge-sorted-lists": () =>
+        import("../merge-sorted-lists").then(module => module.mergeSortedLists),
+    "lru-cache": () => import("../lru-cache").then(module => module.lruCache),
+};

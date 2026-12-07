@@ -1,21 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import type { ToastState } from "./components/toast";
 
 import { Toast } from "./components/toast";
 import { useTheme } from "./lib/use-theme";
-import { Finder } from "./components/finder";
 import { TopBar } from "./components/top-bar";
 import { useProgress } from "./lib/use-progress";
 import { useHashRoute } from "./lib/use-hash-route";
-import { LessonPage } from "./pages/lesson-page";
 import { findLesson, nextLessonAfter } from "./lessons";
 import { CourseSidebar } from "./components/course-sidebar";
 import { useRecentLessons } from "./lib/use-recent-lessons";
-import { ComingSoonLesson } from "./pages/coming-soon-lesson";
+import { LazyLessonPage } from "./pages/lazy-lesson-page";
 import { LanguageContext, useLanguageState } from "./lib/use-language";
 
 const TOAST_MS = 2500;
+
+// opened on demand, so their code is fetched the first time they are needed
+const Finder = lazy(() =>
+    import("./components/finder").then(module => ({ default: module.Finder }))
+);
+const ComingSoonLesson = lazy(() =>
+    import("./pages/coming-soon-lesson").then(module => ({ default: module.ComingSoonLesson }))
+);
 
 export function App() {
     const [first, second] = useHashRoute();
@@ -83,34 +89,37 @@ export function App() {
                         currentLessonId={lesson.id}
                         completed={completed}
                     />
-                    {lesson.module ? (
-                        <LessonPage
+                    {lesson.isBuilt ? (
+                        <LazyLessonPage
                             key={`lesson-${lesson.id}`}
                             lesson={lesson}
-                            module={lesson.module}
                             stepIndex={stepIndex}
                             nextLesson={nextLesson}
                             completed={completed}
                             onComplete={markComplete}
                         />
                     ) : (
-                        <ComingSoonLesson
-                            key={`soon-${lesson.id}`}
-                            lesson={lesson}
-                            nextLesson={nextLesson}
-                            completed={completed}
-                        />
+                        <Suspense fallback={null}>
+                            <ComingSoonLesson
+                                key={`soon-${lesson.id}`}
+                                lesson={lesson}
+                                nextLesson={nextLesson}
+                                completed={completed}
+                            />
+                        </Suspense>
                     )}
                 </div>
                 <div className="scrim" onClick={() => setIsSidebarOpen(false)} />
                 <Toast toast={toast} />
                 {isFinderOpen ? (
-                    <Finder
-                        recent={recent}
-                        currentLessonId={lesson.id}
-                        completed={completed}
-                        onClose={() => setIsFinderOpen(false)}
-                    />
+                    <Suspense fallback={null}>
+                        <Finder
+                            recent={recent}
+                            currentLessonId={lesson.id}
+                            completed={completed}
+                            onClose={() => setIsFinderOpen(false)}
+                        />
+                    </Suspense>
                 ) : null}
             </div>
         </LanguageContext.Provider>

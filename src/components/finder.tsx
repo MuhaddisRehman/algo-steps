@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import type { CourseLesson } from "../lessons";
+import type { AnyLesson } from "../lessons/types";
 import type { RecentLesson } from "../lib/use-recent-lessons";
 
 import { navigate } from "../lib/use-hash-route";
 import { useLanguage } from "../lib/use-language";
+import { useLoadedLessons } from "../lib/use-loaded-lessons";
 import { COURSE, TOTAL_STEPS } from "../lessons";
 import { CHAPTERS } from "../lessons/catalogue";
 import { FileIcon, CheckIcon, SearchIcon } from "./icons";
@@ -43,13 +45,13 @@ function Highlight({ text, needle }: { text: string; needle: string }) {
 }
 
 /** Title hits first, then subtitle hits, then lessons where only a step title matches. */
-function search(needle: string, stepLabel: string): Row[] {
+function search(needle: string, stepLabel: string, modules: Map<string, AnyLesson>): Row[] {
     const scored = COURSE.flatMap(lesson => {
         const titleAt = lesson.title.toLowerCase().indexOf(needle);
         if (titleAt >= 0) return [{ score: titleAt, row: { lesson, step: 0, showChapter: true } }];
         if (lesson.subtitle.toLowerCase().includes(needle))
             return [{ score: 100, row: { lesson, step: 0, showChapter: true } }];
-        const steps = lesson.module?.steps ?? [];
+        const steps = modules.get(lesson.id)?.steps ?? [];
         const stepIndex = steps.findIndex(step => step.title.toLowerCase().includes(needle));
         if (stepIndex < 0) return [];
         const sub = `${stepLabel} ${stepIndex + 1}: ${steps[stepIndex].title}`;
@@ -65,10 +67,12 @@ export function Finder({ recent, currentLessonId, completed, onClose }: FinderPr
     const [active, setActive] = useState(0);
     const list = useRef<HTMLUListElement>(null);
     const needle = query.trim().toLowerCase();
+    // step titles live in the lesson modules: search them once these have loaded
+    const modules = useLoadedLessons();
 
     const groups = useMemo<Group[]>(() => {
         if (needle) {
-            const rows = search(needle, t("stepShort"));
+            const rows = search(needle, t("stepShort"), modules);
             return rows.length > 0 ? [{ title: t("results"), aside: `${rows.length}`, rows }] : [];
         }
         const recentRows = recent
@@ -76,7 +80,7 @@ export function Finder({ recent, currentLessonId, completed, onClose }: FinderPr
             .slice(0, MAX_RECENT)
             .flatMap(item => {
                 const lesson = COURSE.find(entry => entry.id === item.lessonId);
-                const step = lesson?.module?.steps[item.step];
+                const step = lesson ? modules.get(lesson.id)?.steps[item.step] : undefined;
                 if (!lesson || !step) return [];
                 const sub = t("continueAt", { index: item.step + 1, title: step.title });
                 return [{ lesson, step: item.step, sub, showChapter: true }];
@@ -96,7 +100,7 @@ export function Finder({ recent, currentLessonId, completed, onClose }: FinderPr
                   ...byChapter,
               ]
             : byChapter;
-    }, [needle, recent, currentLessonId, completed, t]);
+    }, [needle, recent, currentLessonId, completed, t, modules]);
 
     const flat = groups.flatMap(group => group.rows);
     const safeActive = Math.min(active, Math.max(flat.length - 1, 0));
@@ -172,7 +176,7 @@ export function Finder({ recent, currentLessonId, completed, onClose }: FinderPr
                                             <a
                                                 href={`#/${lesson.id}/${row.step + 1}`}
                                                 data-index={index}
-                                                className={`finder-row${index === safeActive ? " is-selected" : ""}${lesson.module ? "" : " is-soon"}`}
+                                                className={`finder-row${index === safeActive ? " is-selected" : ""}${lesson.isBuilt ? "" : " is-soon"}`}
                                                 onPointerMove={() => setActive(index)}
                                                 onClick={event => {
                                                     event.preventDefault();
@@ -212,7 +216,7 @@ export function Finder({ recent, currentLessonId, completed, onClose }: FinderPr
                                                     </span>
                                                 ) : null}
                                                 <span className="finder-meta">
-                                                    {lesson.module
+                                                    {lesson.isBuilt
                                                         ? t("stepsCount", {
                                                               count: lesson.stepCount,
                                                           })

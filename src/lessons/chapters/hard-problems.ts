@@ -1,6 +1,6 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { pVsNp } from "../p-vs-np";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [pVsNp];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "p-vs-np": () => import("../p-vs-np").then(module => module.pVsNp),
+};

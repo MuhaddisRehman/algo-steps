@@ -52,3 +52,6 @@ export type Lesson<Input, Frame> = {
 // The registry stores lessons with different Input/Frame types side by side.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyLesson = Lesson<any, any>;
+
+/** Loads a lesson module on demand, so each lesson is its own chunk. */
+export type LessonLoader = () => Promise<AnyLesson>;

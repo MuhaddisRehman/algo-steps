@@ -1,8 +1,8 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { bitsets } from "../bitsets";
-import { bitTricks } from "../bit-tricks";
-import { bitsAndMasks } from "../bits-and-masks";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [bitsAndMasks, bitTricks, bitsets];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "bits-and-masks": () => import("../bits-and-masks").then(module => module.bitsAndMasks),
+    "bit-tricks": () => import("../bit-tricks").then(module => module.bitTricks),
+    bitsets: () => import("../bitsets").then(module => module.bitsets),
+};

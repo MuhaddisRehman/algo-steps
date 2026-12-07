@@ -60,7 +60,7 @@ export function CourseSidebar({ currentLessonId, completed }: CourseSidebarProps
                                 <ul className="tree-lessons" aria-hidden={!isOpen}>
                                     {lessons.map(lesson => {
                                         let lessonClass = "tree-lesson";
-                                        if (!lesson.module) lessonClass += " is-soon";
+                                        if (!lesson.isBuilt) lessonClass += " is-soon";
                                         if (completed.includes(lesson.id))
                                             lessonClass += " is-done";
                                         if (lesson.id === currentLessonId)
