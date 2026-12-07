@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { unionFind } from "../union-find";
 import { bellmanFord } from "../bellman-ford";
 import { floydWarshall } from "../floyd-warshall";
 import { shortestPaths } from "../shortest-paths";
@@ -23,4 +24,5 @@ export const LESSONS: AnyLesson[] = [
     shortestPaths,
     bellmanFord,
     floydWarshall,
+    unionFind,
 ];
