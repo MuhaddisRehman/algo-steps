@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { tries } from "../tries";
 import { bstDeletion } from "../bst-deletion";
 import { binaryTrees } from "../binary-trees";
 import { balancedTrees } from "../balanced-trees";
@@ -15,4 +16,5 @@ export const LESSONS: AnyLesson[] = [
     binarySearchTrees,
     bstDeletion,
     balancedTrees,
+    tries,
 ];
