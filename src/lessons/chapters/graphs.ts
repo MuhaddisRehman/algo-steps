@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { cycleDetection } from "../cycle-detection";
 import { depthFirstSearch } from "../depth-first-search";
 import { breadthFirstSearch } from "../breadth-first-search";
 import { connectedComponents } from "../connected-components";
@@ -11,4 +12,5 @@ export const LESSONS: AnyLesson[] = [
     breadthFirstSearch,
     depthFirstSearch,
     connectedComponents,
+    cycleDetection,
 ];
