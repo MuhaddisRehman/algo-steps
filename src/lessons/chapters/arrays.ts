@@ -2,6 +2,7 @@ import type { AnyLesson } from "../types";
 
 import { kmp } from "../kmp";
 import { arrays } from "../arrays";
+import { matrices } from "../matrices";
 import { prefixSums } from "../prefix-sums";
 import { twoPointers } from "../two-pointers";
 import { dynamicArrays } from "../dynamic-arrays";
@@ -21,4 +22,5 @@ export const LESSONS: AnyLesson[] = [
     mergeIntervals,
     patternMatching,
     kmp,
+    matrices,
 ];
