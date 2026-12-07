@@ -142,7 +142,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
     );
 }
 
-const DEFAULT_INPUT: Input = { values: [1, 3, 4, 6, 8, 11, 14], target: 19 };
+const DEFAULT_INPUT: Input = { values: [1, 4, 5, 7, 10, 12, 15], target: 14 };
 const TOUR = makeFrames(DEFAULT_INPUT);
 const at = frameFinder(TOUR, "two-pointers");
 
@@ -162,14 +162,14 @@ export const twoPointers: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Two numbers, one sum",
+            title: "A sorted row",
             short: "The task",
             kind: "problem",
             frame: 0,
             body: (
                 <p>
-                    Which two blocks add up to <strong>19</strong>? Trying every pair works, but
-                    takes n(n − 1)/2 checks. The row is sorted, and that helps.
+                    Which two blocks add up to <strong>14</strong>? Trying every pair works, but
+                    takes n(n − 1)/2 checks. The row is sorted, and that lets us do much better.
                 </p>
             ),
             note: { label: "NEEDS", text: "The data must be sorted.", tone: "warn" },
@@ -179,51 +179,75 @@ export const twoPointers: Lesson<Input, Frame> = {
             panel: "pointers",
             short: "Both ends",
             kind: "step",
+            badge: "Compare",
             frame: at(frame => frame.phase === "check" && frame.checks === 1),
             body: (
                 <p>
-                    Put one pointer on the smallest value and one on the largest. 1 + 14 = 15. That
-                    is too small.
+                    Put <code>left</code> on the smallest value and <code>right</code> on the
+                    largest. Add the two: 1 + 15 = 16.
                 </p>
             ),
+            note: {
+                label: "SO",
+                text: "One sum tells us which pointer can move, never both.",
+            },
         },
         {
-            title: "Too small: move left",
-            short: "Move left",
+            title: "Too big: step right in",
+            short: "Move right",
             kind: "step",
+            badge: "Narrow",
             frame: at(frame => frame.phase === "check" && frame.checks === 2),
             body: (
                 <p>
-                    The right pointer already holds the biggest value, so the only way to grow the
-                    sum is to move <code>left</code> up. 3 + 14 = 17, still too small.
+                    16 is more than 14. Pairing 15 with anything bigger than 1 would be even worse,
+                    so 15 is ruled out. Move <code>right</code> down: 1 + 12 = 13.
                 </p>
             ),
-            note: { label: "KEY IDEA", text: "Each comparison rules out a whole row of pairs." },
+            note: {
+                label: "SO",
+                text: "Each comparison throws away a whole row of pairs at once.",
+            },
         },
         {
-            title: "Too big: move right",
-            short: "Move right",
+            title: "Too small: step left in",
+            short: "Move left",
             kind: "step",
-            frame: at(frame => frame.phase === "check" && frame.checks === 4),
+            badge: "Narrow",
+            frame: at(frame => frame.phase === "check" && frame.checks === 3),
             body: (
                 <p>
-                    6 + 14 = 20 is too big. The left pointer is already as small as it can usefully
-                    be, so shrink the sum by moving <code>right</code> down.
+                    13 is less than 14. The right pointer is already as big as it can still be, so
+                    the only way up is to move <code>left</code>: 4 + 12 = 16, too big again.
                 </p>
             ),
         },
         {
-            title: "Found the pair",
-            panel: "cost",
+            title: "Found",
             short: "Found",
             kind: "result",
+            frame: at(frame => frame.phase === "found"),
+            body: (
+                <p>Right steps in once more: 4 + 10 = 14. The pair is found after four checks.</p>
+            ),
+        },
+        {
+            title: "Why it is fast",
+            panel: "cost",
+            short: "Cost",
+            kind: "cost",
             frame: TOUR.length - 1,
             body: (
                 <p>
-                    8 + 11 = 19. Six checks instead of the 21 a brute-force search could need. The
-                    pointers never move backwards, so the cost is <strong>O(n)</strong>.
+                    Every check moves one pointer inward and they never move back, so there are at
+                    most n − 1 checks: <strong>O(n)</strong> instead of the 21 pairs brute force
+                    could try.
                 </p>
             ),
+            note: {
+                label: "ELSEWHERE",
+                text: "The same squeeze finds pairs for three-sum and the container with most water.",
+            },
         },
     ],
     activeLines: frame =>
