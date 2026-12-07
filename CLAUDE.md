@@ -49,10 +49,13 @@ library.
   never hand-counted indexes (Big-O is the exception: its tour is a hand-written frame list).
   `frameFinder` throws if nothing matches. Side panels are built from `SidePanel`, `CellRow` and
   `StatRow`, with `countLabel` for plural badges.
-- **Isometric drawing**: `src/lib/iso.ts` has the projection maths (`project`, `viewFor` for fitting
-  a viewBox, and face transforms for text lying on blocks). `src/components/iso/` has the drawing
-  pieces (`Stage`, `Block`, `Shelf` with the shared `SHELF` geometry, `Tag`, floor text, edges and
-  arrows). Lessons build their scenes from these.
+- **Isometric drawing**: `src/lib/iso.ts` has the projection maths (`project`, and face transforms
+  for text lying on blocks). `src/components/iso/` has the drawing pieces (`Stage`, `Block`, `Shelf`
+  with the shared `SHELF` geometry, `Tag`, floor text, edges and arrows). Lessons build their
+  scenes from these.
+- **Camera**: lessons do not set a viewBox. `Stage` measures where each step's scene settles (a
+  hidden copy with motion off), fits it to the stage's shape and eases there
+  (`src/lib/use-fitted-view.ts`), capped so small scenes keep the same tag and text size.
 - **State**: theme, progress (completed lessons), recent lessons and language are hooks in
   `src/lib/`, stored in localStorage through `safe-storage.ts`, which never throws.
 - **i18n**: `src/lib/i18n.ts` has interface strings for 21 languages. Arabic and Hebrew switch the

@@ -139,10 +139,11 @@ export function Block({
         project(width, depth, height),
         project(width, 0, height),
     ];
+    // a front-face label sits near the top of a tall face, where a block in front cannot hide it
     const labelAt =
         labelFace === "top"
             ? project(width / 2, depth / 2, height)
-            : project(width / 2, depth, height / 2);
+            : project(width / 2, depth, height - Math.min(height / 2, 0.45));
 
     return (
         <g

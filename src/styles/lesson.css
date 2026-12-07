@@ -188,6 +188,19 @@
     z-index: 2;
 }
 
+/* off-screen copy of the scene that the camera measures in its settled state */
+.stage-box > .stage-measure {
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.stage-measure * {
+    animation: none !important;
+    transition: none !important;
+}
+
 .stage-caption {
     display: none;
 }

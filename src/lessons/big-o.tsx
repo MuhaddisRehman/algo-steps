@@ -1,6 +1,5 @@
 import type { Lesson, SimulationProps } from "./types";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
@@ -37,7 +36,7 @@ const GROWTHS: Growth[] = [
 const CUBE = 0.55;
 const PITCH = 0.74;
 const PAD = 0.34;
-const MIN_SLAB = 1.5;
+const MIN_SLAB = 2;
 const GAP = 0.7;
 const SLAB_HEIGHTS = [0.7, 1.15, 1.6, 2.05];
 
@@ -74,25 +73,13 @@ function opacityFor(frame: Frame, id: GrowthId): number {
     return frame.focus !== null && frame.focus !== id ? 0.28 : 1;
 }
 
-function Scene({ frame, frames }: SimulationProps<Input, Frame>) {
-    const largest = Math.max(...frames.map(item => item.size));
-    const view = viewFor(
-        layoutFor(largest).map(slab => ({
-            x: 0,
-            y: slab.y,
-            z: 0,
-            w: slab.w,
-            d: slab.d,
-            h: slab.h + CUBE,
-        })),
-        70,
-        60
-    );
+function Scene({ frame }: SimulationProps<Input, Frame>) {
     const slabs = layoutFor(frame.size);
+    // the stage eases the camera, so it can follow the current n as the slabs grow
     const biggest = slabs[slabs.length - 1];
 
     return (
-        <Stage view={view} label={`Step counts for n = ${frame.size}`}>
+        <Stage label={`Step counts for n = ${frame.size}`}>
             {[...slabs].reverse().map(slab => {
                 const cubes = Array.from({ length: slab.steps }, (_, index) => ({
                     index,
@@ -151,9 +138,9 @@ function Scene({ frame, frames }: SimulationProps<Input, Frame>) {
                 </g>
             ))}
             <Tag
-                at={[biggest.w / 2, biggest.y + biggest.d / 2, biggest.h + CUBE]}
+                at={[biggest.w / 2, biggest.y, biggest.h + CUBE]}
                 text={`n = ${frame.size}`}
-                offset={[-24, -88]}
+                offset={[-24, -96]}
                 isAccent
             />
         </Stage>

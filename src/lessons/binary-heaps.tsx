@@ -2,7 +2,6 @@ import type { Lesson, SimulationProps } from "./types";
 import type { CellState } from "../components/cell-row";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -88,11 +87,6 @@ function place(index: number): [number, number] {
 }
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
-    const view = viewFor(
-        [{ x: -0.6, y: -2.2, z: 0, w: WIDTH + 0.6, d: 2 * Y_GAP + 3.6, h: 2.6 }],
-        40,
-        40
-    );
     const order = frame.heap
         .map((value, index) => ({ value, index }))
         .sort((a, b) => {
@@ -103,7 +97,7 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     const isPair = (index: number) => frame.pair !== null && frame.pair.includes(index);
 
     return (
-        <Stage view={view} label="A min-heap drawn as a tree" caption="every parent ≤ its children">
+        <Stage label="A min-heap drawn as a tree" caption="every parent ≤ its children">
             {frame.heap.map((_, index) => {
                 if (index === 0) return null;
                 const [x, y] = place(index);

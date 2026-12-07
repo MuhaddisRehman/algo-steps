@@ -27,6 +27,7 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
 | 81ec10e | Finder, language menu and toast match the original |
 | df63a6f | Scene palette, hatching and tag style match the original |
 | 056c20d | Lesson-header staircase thumbnail: one step per chapter lesson, the current lesson in coral with a marker, finished lessons in blush |
+| AS-3 | Stage camera fits each step's scene to the stage's shape and eases between steps, as the original does; Big-O labels and n tag no longer hidden; Binary Search target rests on its base |
 
 Checks run: `pnpm exec tsc -b`, `pnpm lint` and `pnpm build` pass. Compared with the original in
 Chrome by measured sizes and side-by-side screenshots, in dark and light themes, at 1568, 1100 and

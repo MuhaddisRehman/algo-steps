@@ -1,7 +1,6 @@
 import type { Lesson, SimulationProps } from "./types";
 import type { BlockTone } from "../components/iso/block";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
@@ -92,20 +91,6 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
         sorted.indexOf(value) * X_GAP,
         depthOf(value, frame.parent) * Y_GAP,
     ];
-    const view = viewFor(
-        [
-            {
-                x: -0.3,
-                y: -0.3,
-                z: 0,
-                w: sorted.length * X_GAP + 0.3,
-                d: 2 * Y_GAP + SIZE + 0.6,
-                h: 2.2,
-            },
-        ],
-        50,
-        40
-    );
     const drawOrder = [...frame.nodes].sort((a, b) => {
         const [ax, ay] = place(a);
         const [bx, by] = place(b);
@@ -114,7 +99,6 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
 
     return (
         <Stage
-            view={view}
             label="A binary search tree"
             caption="smaller to the left, larger to the right"
         >

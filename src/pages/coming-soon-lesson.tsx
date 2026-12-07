@@ -1,6 +1,5 @@
 import type { CourseLesson } from "../lessons";
 
-import { viewFor } from "../lib/iso";
 import { Tag } from "../components/iso/tag";
 import { Shelf } from "../components/iso/shelf";
 import { Stage } from "../components/iso/stage";
@@ -21,12 +20,11 @@ const SLOTS = 6;
 /** Same layout as a lesson, for the outline entries whose simulation is not built yet. */
 export function ComingSoonLesson({ lesson, nextLesson, completed }: ComingSoonLessonProps) {
     const { t } = useLanguage();
-    const view = viewFor([{ x: 0, y: -0.6, z: 0, w: SLOTS * 1.3, d: 2.6, h: 1.2 }], 70, 40);
     return (
         <>
             <main className="card lesson">
                 <LessonHeader lesson={lesson} completed={completed} />
-                <Stage view={view} label={`${lesson.title} (coming soon)`}>
+                <Stage label={`${lesson.title} (coming soon)`}>
                     <Shelf count={SLOTS} gap={1.3} />
                     <Tag
                         at={[(SLOTS * 1.3) / 2, 0.5, 0.5]}
