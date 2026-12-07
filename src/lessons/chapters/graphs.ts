@@ -1,5 +1,6 @@
 import type { AnyLesson } from "../types";
 
+import { shortestPaths } from "../shortest-paths";
 import { cycleDetection } from "../cycle-detection";
 import { topologicalSort } from "../topological-sort";
 import { depthFirstSearch } from "../depth-first-search";
@@ -17,4 +18,5 @@ export const LESSONS: AnyLesson[] = [
     cycleDetection,
     topologicalSort,
     stronglyConnectedComponents,
+    shortestPaths,
 ];
