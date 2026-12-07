@@ -5,8 +5,8 @@ import type { RowCell } from "../components/iso/block-row";
 
 import { Tag } from "../components/iso/tag";
 import { frameFinder } from "./frame-finder";
-import { slotX } from "../components/iso/layout";
 import { Stage } from "../components/iso/stage";
+import { slotX } from "../components/iso/layout";
 import { CellRow } from "../components/cell-row";
 import { StatRow } from "../components/stat-row";
 import { SidePanel } from "../components/side-panel";

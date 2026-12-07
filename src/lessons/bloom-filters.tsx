@@ -4,8 +4,8 @@ import type { BlockTone } from "../components/iso/block";
 import type { RowCell } from "../components/iso/block-row";
 
 import { Tag } from "../components/iso/tag";
-import { frameFinder } from "./frame-finder";
 import { wordHash } from "../lib/word-hash";
+import { frameFinder } from "./frame-finder";
 import { Block } from "../components/iso/block";
 import { Stage } from "../components/iso/stage";
 import { slotX } from "../components/iso/layout";
