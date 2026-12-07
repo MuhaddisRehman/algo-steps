@@ -1,6 +1,7 @@
 import type { AnyLesson } from "../types";
 
 import { topK } from "../top-k";
+import { heapSort } from "../heap-sort";
 import { binaryHeaps } from "../binary-heaps";
 import { buildingAHeap } from "../building-a-heap";
 import { priorityQueues } from "../priority-queues";
@@ -13,4 +14,5 @@ export const LESSONS: AnyLesson[] = [
     priorityQueues,
     topK,
     medianOfAStream,
+    heapSort,
 ];
