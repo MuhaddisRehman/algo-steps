@@ -6,6 +6,7 @@ import { depthFirstSearch } from "../depth-first-search";
 import { breadthFirstSearch } from "../breadth-first-search";
 import { connectedComponents } from "../connected-components";
 import { graphRepresentation } from "../graph-representation";
+import { stronglyConnectedComponents } from "../strongly-connected-components";
 
 /** Built lessons of this chapter, in course order. */
 export const LESSONS: AnyLesson[] = [
@@ -15,4 +16,5 @@ export const LESSONS: AnyLesson[] = [
     connectedComponents,
     cycleDetection,
     topologicalSort,
+    stronglyConnectedComponents,
 ];
