@@ -6,9 +6,12 @@ this file only covers lesson modules.
 ## Where things go
 
 1. `src/lessons/<lesson-id>.tsx`: the lesson module. The id must match `src/lessons/catalogue.ts`.
-2. `src/lessons/chapters/<chapter-id>.ts`: import the lesson and add it to `LESSONS` in course
-   order (the order in `catalogue.ts`). Nothing else needs registering: the sidebar, finder, step
-   counts and "Next lesson" links all read `COURSE`.
+2. `src/lessons/chapters/<chapter-id>.ts`: add a loader line to `LOADERS` in course order (the
+   order in `catalogue.ts`), such as
+   `"two-pointers": () => import("../two-pointers").then(module => module.twoPointers),`.
+3. `src/lessons/catalogue.ts`: set the lesson's step count in its row (the second field). It must
+   equal `steps.length`; in dev a mismatch is logged when the lesson loads. Nothing else needs
+   registering: the sidebar, finder, step counts and "Next lesson" links all read `COURSE`.
 
 ## Shape of a lesson file
 

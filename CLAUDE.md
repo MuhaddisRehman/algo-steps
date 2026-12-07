@@ -32,12 +32,20 @@ library.
 
 - **Routing**: hash routes `#/<lesson-id>/<step>` (1-based step), read by `useHashRoute` and changed
   by `navigate()` in `src/lib/use-hash-route.ts`. `src/app.tsx` turns the route into a lesson and a
-  step index, and renders `LessonPage` if the lesson has a module or `ComingSoonLesson` if not.
+  step index, and renders `LazyLessonPage` if the lesson is built or `ComingSoonLesson` if not.
+- **Code splitting**: each lesson module is its own chunk, loaded on first visit. `LazyLessonPage`
+  (`src/pages/lazy-lesson-page.tsx`) wraps `LessonPage` in `React.lazy` + `Suspense`, shows the
+  lesson header and an empty stage while loading, and prefetches the next lesson. `Finder` and
+  `ComingSoonLesson` are lazy too; the finder loads every lesson (`useLoadedLessons`) to search step
+  titles. `vite.config.ts` splits out `react` and the shared `lesson-kit` chunk. Plan:
+  `docs/plans/code-splitting.md`.
 - **Course model**: `src/lessons/catalogue.ts` holds the full outline (14 chapters, 86 lessons, with
-  ids, titles and subtitles). Each chapter has a registry, `src/lessons/chapters/<chapter-id>.ts`,
-  whose `LESSONS` array lists its built lessons in course order; `src/lessons/index.ts` joins them
-  with the catalogue to produce `COURSE`. The sidebar, finder, step counts and "Next lesson" links
-  all come from `COURSE`, so a new lesson only needs its module and one line in its chapter file.
+  ids, step counts, titles and subtitles). Each chapter has a registry,
+  `src/lessons/chapters/<chapter-id>.ts`, whose `LOADERS` map gives a dynamic `import()` per built
+  lesson; `src/lessons/index.ts` joins them with the catalogue to produce `COURSE` (with `isBuilt`)
+  and `loadLesson(id)`. The sidebar, finder, step counts and "Next lesson" links all come from
+  `COURSE`, so a new lesson needs its module, its step count in the catalogue and one loader line in
+  its chapter file. In dev, `loadLesson` logs an error if the two step counts differ.
   The step-by-step recipe for a lesson is `docs/plans/lesson-recipe.md`.
 - **Lesson modules** (`src/lessons/<id>.tsx`, typed by `Lesson<Input, Frame>` in `types.ts`):
   `makeFrames(input)` runs the real algorithm and records a snapshot (frame) after each meaningful
