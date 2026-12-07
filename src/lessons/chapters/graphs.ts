@@ -10,6 +10,7 @@ import { depthFirstSearch } from "../depth-first-search";
 import { breadthFirstSearch } from "../breadth-first-search";
 import { connectedComponents } from "../connected-components";
 import { graphRepresentation } from "../graph-representation";
+import { minimumSpanningTrees } from "../minimum-spanning-trees";
 import { stronglyConnectedComponents } from "../strongly-connected-components";
 
 /** Built lessons of this chapter, in course order. */
@@ -25,4 +26,5 @@ export const LESSONS: AnyLesson[] = [
     bellmanFord,
     floydWarshall,
     unionFind,
+    minimumSpanningTrees,
 ];
