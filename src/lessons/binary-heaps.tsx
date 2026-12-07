@@ -171,7 +171,7 @@ function Side({ frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
             <SidePanel
-                title="The same heap as an array"
+                title="The heap"
                 badge={countLabel(frame.swaps, "swap")}
                 isHighlighted={panel === "array"}
             >
@@ -231,97 +231,99 @@ export const binaryHeaps: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Always know the smallest",
-            short: "Goal",
-            kind: "problem",
-            frame: 0,
-            body: (
-                <p>
-                    A to-do list where you only ever need the most urgent item. Sorting everything
-                    is overkill. A heap keeps just enough order to find the smallest at once.
-                </p>
-            ),
-        },
-        {
-            title: "Parents are never bigger",
+            title: "Smallest on top",
             short: "The rule",
             kind: "concept",
-            frame: at(frame => frame.phase === "settled" && frame.swaps === 1),
+            frame: at(frame => frame.phase === "settled" && frame.heap.length === 3),
             body: (
                 <p>
-                    In a min-heap every parent is at most its children, so the root at the top is
-                    the smallest item. Siblings can be in any order.
+                    A min-heap is a tree where every parent is at most its children. So the smallest
+                    item is always the root, ready to be read at once. Siblings can be in any order.
+                </p>
+            ),
+            note: {
+                label: "TWO KINDS",
+                text: "A max-heap flips the rule: every parent is at least its children, so the biggest sits on top.",
+            },
+        },
+        {
+            title: "Really an array",
+            short: "Array",
+            kind: "concept",
+            badge: "Storage",
+            frame: at(frame => frame.phase === "settled" && frame.heap.length === 3),
+            panel: "array",
+            body: (
+                <p>
+                    The tree is only a picture. The heap lives in a plain array, level by level. The
+                    children of slot <code>i</code> are slots <code>2i + 1</code> and{" "}
+                    <code>2i + 2</code>, so no pointers are needed.
                 </p>
             ),
         },
         {
-            title: "Push: add as the last leaf",
+            title: "Insert at the end",
             short: "Append",
             kind: "step",
+            badge: "Insert",
             frame: at(frame => frame.phase === "append" && frame.pair?.[0] === 3),
             panel: "array",
             body: (
                 <p>
-                    3 goes into the next free slot, the end of the array. The tree stays complete:
-                    filled level by level, left to right.
+                    A new value, 3, goes into the next free slot at the end of the array. The tree
+                    stays complete, but 3 may now be smaller than its parent.
                 </p>
             ),
         },
         {
-            title: "Climb while smaller",
+            title: "Sift up",
             short: "Sift up",
             kind: "step",
-            frame: at(frame => frame.phase === "swap" && frame.swaps === 2),
-            body: (
-                <p>
-                    3 is smaller than its parent 8, so they swap. It then compares with its new
-                    parent 5 and swaps once more.
-                </p>
-            ),
-        },
-        {
-            title: "A new root",
-            short: "Settled",
-            kind: "result",
+            badge: "Insert",
             frame: at(frame => frame.phase === "settled" && frame.swaps === 3),
             body: (
                 <p>
-                    3 reached the top. It climbed two levels, and never more than the height of the
-                    tree.
+                    While 3 is smaller than its parent, the two swap. It passes 8, then 5, and stops
+                    at the root.
                 </p>
             ),
+            note: {
+                label: "COST",
+                text: "At most one swap per level, and a complete tree has about log₂ n levels: O(log n).",
+                tone: "scale",
+            },
         },
         {
-            title: "Pop: take the root",
+            title: "Take the smallest",
             short: "Pop",
             kind: "step",
+            badge: "Remove",
             frame: at(frame => frame.phase === "take"),
-            body: <p>The smallest item, 3, leaves. The hole at the top has to be filled.</p>,
-        },
-        {
-            title: "Last leaf to the top, then sink",
-            short: "Sift down",
-            kind: "step",
-            frame: at(frame => frame.phase === "swap" && frame.removed !== null),
             body: (
                 <p>
-                    7, the last leaf, moves to the root. It is bigger than its smaller child 5, so
-                    they swap. Then 7 is smaller than 8, so it stops.
+                    Popping takes the root, 3. Now the top is empty, and the last leaf, 7, moves up
+                    to fill it so the tree stays complete.
                 </p>
             ),
         },
         {
-            title: "Log n either way",
-            short: "Cost",
-            kind: "cost",
+            title: "Sift down",
+            short: "Sift down",
+            kind: "step",
+            badge: "Remove",
             frame: TOUR.length - 1,
             panel: "cost",
             body: (
                 <p>
-                    Push and pop each walk one path of the tree. A complete tree of n items has
-                    height log₂ n, so both cost O(log n).
+                    7 is bigger than its smaller child 5, so they swap. Next to 8 it is in order, so
+                    it stops. The new root, 5, is the next smallest.
                 </p>
             ),
+            note: {
+                label: "COST",
+                text: "Sinking also walks one path from the root down: O(log n).",
+                tone: "scale",
+            },
         },
     ],
     activeLines: frame => PHASE_LINES[frame.phase],
