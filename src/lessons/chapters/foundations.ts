@@ -1,9 +1,10 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { bigO } from "../big-o";
-import { memory } from "../memory";
-import { recursion } from "../recursion";
-import { divideAndConquer } from "../divide-and-conquer";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [bigO, memory, recursion, divideAndConquer];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "big-o": () => import("../big-o").then(module => module.bigO),
+    memory: () => import("../memory").then(module => module.memory),
+    recursion: () => import("../recursion").then(module => module.recursion),
+    "divide-and-conquer": () =>
+        import("../divide-and-conquer").then(module => module.divideAndConquer),
+};

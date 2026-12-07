@@ -1,22 +1,15 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { tries } from "../tries";
-import { bstDeletion } from "../bst-deletion";
-import { binaryTrees } from "../binary-trees";
-import { segmentTrees } from "../segment-trees";
-import { balancedTrees } from "../balanced-trees";
-import { treeTraversals } from "../tree-traversals";
-import { binarySearchTrees } from "../binary-search-trees";
-import { lowestCommonAncestor } from "../lowest-common-ancestor";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [
-    binaryTrees,
-    treeTraversals,
-    lowestCommonAncestor,
-    binarySearchTrees,
-    bstDeletion,
-    balancedTrees,
-    tries,
-    segmentTrees,
-];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "binary-trees": () => import("../binary-trees").then(module => module.binaryTrees),
+    "tree-traversals": () => import("../tree-traversals").then(module => module.treeTraversals),
+    "lowest-common-ancestor": () =>
+        import("../lowest-common-ancestor").then(module => module.lowestCommonAncestor),
+    "binary-search-trees": () =>
+        import("../binary-search-trees").then(module => module.binarySearchTrees),
+    "bst-deletion": () => import("../bst-deletion").then(module => module.bstDeletion),
+    "balanced-trees": () => import("../balanced-trees").then(module => module.balancedTrees),
+    tries: () => import("../tries").then(module => module.tries),
+    "segment-trees": () => import("../segment-trees").then(module => module.segmentTrees),
+};

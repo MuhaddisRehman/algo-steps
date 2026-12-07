@@ -1,22 +1,16 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { knapsack } from "../knapsack";
-import { sequences } from "../sequences";
-import { gridPaths } from "../grid-paths";
-import { tabulation } from "../tabulation";
-import { coinChange } from "../coin-change";
-import { memoization } from "../memoization";
-import { editDistance } from "../edit-distance";
-import { longestIncreasingSubsequence } from "../longest-increasing-subsequence";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [
-    memoization,
-    tabulation,
-    gridPaths,
-    knapsack,
-    coinChange,
-    longestIncreasingSubsequence,
-    sequences,
-    editDistance,
-];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    memoization: () => import("../memoization").then(module => module.memoization),
+    tabulation: () => import("../tabulation").then(module => module.tabulation),
+    "grid-paths": () => import("../grid-paths").then(module => module.gridPaths),
+    knapsack: () => import("../knapsack").then(module => module.knapsack),
+    "coin-change": () => import("../coin-change").then(module => module.coinChange),
+    "longest-increasing-subsequence": () =>
+        import("../longest-increasing-subsequence").then(
+            module => module.longestIncreasingSubsequence
+        ),
+    sequences: () => import("../sequences").then(module => module.sequences),
+    "edit-distance": () => import("../edit-distance").then(module => module.editDistance),
+};

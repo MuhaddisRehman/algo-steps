@@ -1,32 +1,26 @@
-import type { AnyLesson } from "../types";
+import type { LessonLoader } from "../types";
 
-import { unionFind } from "../union-find";
-import { bellmanFord } from "../bellman-ford";
-import { floydWarshall } from "../floyd-warshall";
-import { shortestPaths } from "../shortest-paths";
-import { primsAlgorithm } from "../prims-algorithm";
-import { cycleDetection } from "../cycle-detection";
-import { topologicalSort } from "../topological-sort";
-import { depthFirstSearch } from "../depth-first-search";
-import { breadthFirstSearch } from "../breadth-first-search";
-import { connectedComponents } from "../connected-components";
-import { graphRepresentation } from "../graph-representation";
-import { minimumSpanningTrees } from "../minimum-spanning-trees";
-import { stronglyConnectedComponents } from "../strongly-connected-components";
-
-/** Built lessons of this chapter, in course order. */
-export const LESSONS: AnyLesson[] = [
-    graphRepresentation,
-    breadthFirstSearch,
-    depthFirstSearch,
-    connectedComponents,
-    cycleDetection,
-    topologicalSort,
-    stronglyConnectedComponents,
-    shortestPaths,
-    bellmanFord,
-    floydWarshall,
-    unionFind,
-    minimumSpanningTrees,
-    primsAlgorithm,
-];
+/** Built lessons of this chapter, in course order. Each loads as its own chunk on first visit. */
+export const LOADERS: Record<string, LessonLoader> = {
+    "graph-representation": () =>
+        import("../graph-representation").then(module => module.graphRepresentation),
+    "breadth-first-search": () =>
+        import("../breadth-first-search").then(module => module.breadthFirstSearch),
+    "depth-first-search": () =>
+        import("../depth-first-search").then(module => module.depthFirstSearch),
+    "connected-components": () =>
+        import("../connected-components").then(module => module.connectedComponents),
+    "cycle-detection": () => import("../cycle-detection").then(module => module.cycleDetection),
+    "topological-sort": () => import("../topological-sort").then(module => module.topologicalSort),
+    "strongly-connected-components": () =>
+        import("../strongly-connected-components").then(
+            module => module.stronglyConnectedComponents
+        ),
+    "shortest-paths": () => import("../shortest-paths").then(module => module.shortestPaths),
+    "bellman-ford": () => import("../bellman-ford").then(module => module.bellmanFord),
+    "floyd-warshall": () => import("../floyd-warshall").then(module => module.floydWarshall),
+    "union-find": () => import("../union-find").then(module => module.unionFind),
+    "minimum-spanning-trees": () =>
+        import("../minimum-spanning-trees").then(module => module.minimumSpanningTrees),
+    "prims-algorithm": () => import("../prims-algorithm").then(module => module.primsAlgorithm),
+};
