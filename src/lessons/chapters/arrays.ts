@@ -5,6 +5,7 @@ import { prefixSums } from "../prefix-sums";
 import { twoPointers } from "../two-pointers";
 import { dynamicArrays } from "../dynamic-arrays";
 import { slidingWindow } from "../sliding-window";
+import { mergeIntervals } from "../merge-intervals";
 import { maximumSubarray } from "../maximum-subarray";
 
 /** Built lessons of this chapter, in course order. */
@@ -15,4 +16,5 @@ export const LESSONS: AnyLesson[] = [
     slidingWindow,
     prefixSums,
     maximumSubarray,
+    mergeIntervals,
 ];
