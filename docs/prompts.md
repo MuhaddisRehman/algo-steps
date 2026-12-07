@@ -61,10 +61,74 @@ save progress and plan in project folder
 
 repo folder
 
-## 14. 2026-12-07 04:37:15
+## 14. 2026-12-07 04:30:13
+
+/init
+
+## 15. 2026-12-07 04:32:53
+
+yes
+
+## 16. 2026-12-07 04:34:08
+
+audit the codebase for duplication and optimization so further work can be done faster by using those components
+
+## 17. 2026-12-07 04:36:24
+
+eys
+
+## 18. 2026-12-07 04:36:28
+
+yes
+
+## 19. 2026-12-07 04:37:15
 
 create a file there in which you store my prompts all of them before this and now with timestamp
 
-## 15. 2026-12-07 04:38:12
+## 20. 2026-12-07 04:38:12
 
 clone related only
+
+## 21. 2026-12-07 04:55:41
+
+yes commit
+
+## 22. 2026-12-07 04:58:22
+
+/compact
+
+## 23. 2026-12-07 05:11:20
+
+create a separate short lived branch per feature
+
+## 24. 2026-12-07 05:12:08
+
+use a prefic
+
+## 25. 2026-12-07 05:12:11
+
+use a preficx
+
+## 26. 2026-12-07 05:16:53
+
+yes
+
+## 27. 2026-12-07 05:24:40
+
+push
+
+## 28. 2026-12-07 05:28:24
+
+/clear
+
+## 29. 2026-12-07 05:28:33
+
+start next
+
+## 30. 2026-12-07 05:29:16
+
+*(answer to "Do you accept the clone as it is?")* Not yet, compare it for me
+
+## 31. 2026-12-07 05:29:20
+
+and remember to store my prompts
