@@ -150,7 +150,7 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
     return (
         <>
             <SidePanel
-                title="Reading the text"
+                title="Reading along"
                 badge={`${Math.min(frame.index + 1, input.text.length)} / ${input.text.length}`}
                 isHighlighted={panel === "text"}
             >
@@ -207,14 +207,15 @@ export const balancedBrackets: Lesson<Input, Frame> = {
     makeFrames,
     steps: [
         {
-            title: "Last in, first out",
-            short: "LIFO",
+            title: "Does every bracket close?",
+            short: "The task",
             kind: "problem",
             frame: 0,
             body: (
                 <p>
-                    A stack is a pile: you can only add to the top (<strong>push</strong>) or take
-                    from the top (<strong>pop</strong>). The last thing in is the first thing out.
+                    Is <code>{"{[()()]}"}</code> balanced? Every opener needs a closer of the same
+                    kind, and an inner pair must close before the pair around it. A{" "}
+                    <strong>stack</strong> tracks exactly that.
                 </p>
             ),
         },
@@ -222,6 +223,7 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             title: "Openers go on the stack",
             short: "Push",
             kind: "step",
+            badge: "Push",
             frame: at(frame => frame.phase === "push"),
             body: (
                 <p>
@@ -231,10 +233,11 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "The newest opener is on top",
+            title: "The newest waits on top",
             panel: "stack",
             short: "Push more",
             kind: "step",
+            badge: "Push",
             frame: at(frame => frame.stack.length === 3),
             body: (
                 <p>
@@ -244,10 +247,11 @@ export const balancedBrackets: Lesson<Input, Frame> = {
             ),
         },
         {
-            title: "A closer must match the top",
+            title: "A closer checks the top",
             panel: "text",
             short: "Pop",
             kind: "step",
+            badge: "Pop",
             frame: at(frame => frame.phase === "pop"),
             body: (
                 <p>
@@ -255,26 +259,42 @@ export const balancedBrackets: Lesson<Input, Frame> = {
                     match, or the stack were empty, the text would be broken right here.
                 </p>
             ),
-            note: {
-                label: "KEY IDEA",
-                text: "Brackets close in reverse order of opening: that is LIFO.",
-            },
         },
         {
-            title: "Balanced",
+            title: "Empty at the end",
             short: "Balanced",
             kind: "result",
             frame: TOUR.length - 1,
             body: (
                 <p>
-                    Every closer matched its top and the stack is empty at the end. One pass, one
-                    push or pop per character: <strong>O(n)</strong> time.
+                    Every closer matched the top, and the stack is empty when the text ends, so the
+                    text is <strong>balanced</strong>. Brackets close in the reverse order they
+                    opened: last in, first out.
                 </p>
             ),
             note: {
-                label: "WATCH OUT",
-                text: 'An empty stack at the end matters: "((" has no mismatch but is still broken.',
-                tone: "warn",
+                label: "COST",
+                text: "One pass with one push or pop per character: O(n) time, O(n) space.",
+                tone: "scale",
+            },
+        },
+        {
+            title: "Three ways to fail",
+            short: "Failures",
+            kind: "warning",
+            frame: TOUR.length - 1,
+            panel: "stack",
+            body: (
+                <p>
+                    A closer can meet the wrong opener on top, as in <code>(]</code>. A closer can
+                    arrive when the stack is empty, as in <code>)(</code>. Or the text can end with
+                    openers still waiting, as in <code>((</code>. Any one of them means not
+                    balanced.
+                </p>
+            ),
+            note: {
+                label: "WHERE YOU MEET IT",
+                text: "Code editors and compilers run this check to point at a missing bracket.",
             },
         },
     ],
