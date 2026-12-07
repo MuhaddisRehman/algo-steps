@@ -16,100 +16,133 @@ type Input = { values: number[] };
 
 type Item = { id: number; value: number };
 
-type Phase = "start" | "compare" | "swap" | "pass-done" | "done";
+type Algorithm = "selection" | "insertion";
+
+type Phase =
+    | "start"
+    | "scan"
+    | "found-min"
+    | "swap"
+    | "insertion-start"
+    | "lift"
+    | "shift"
+    | "drop"
+    | "done";
 
 type Frame = {
     items: Item[];
+    algorithm: Algorithm;
     phase: Phase;
-    pass: number;
-    /** Left index of the pair being compared. */
-    pair: number | null;
-    /** Items from this index onwards are in their final place. */
-    sortedFrom: number;
+    /** Slots before this index form the sorted part. */
+    sortedUpTo: number;
+    /** Slot being compared with the smallest so far (selection sort). */
+    scan: number | null;
+    /** Slot of the smallest value seen in this pass (selection sort). */
+    minimum: number | null;
+    /** Slot of the lifted key (insertion sort). */
+    key: number | null;
     comparisons: number;
-    swaps: number;
+    moves: number;
 };
 
 const GAP = 1.25;
 const HEIGHT_PER_UNIT = 0.42;
 
 function makeFrames({ values }: Input): Frame[] {
-    const items = values.map((value, id) => ({ id, value }));
-    const count = items.length;
-    let comparisons = 0;
-    let swaps = 0;
-    let sortedFrom = count;
     const frames: Frame[] = [];
-    const push = (phase: Phase, pass: number, pair: number | null) =>
-        frames.push({ items: [...items], phase, pass, pair, sortedFrom, comparisons, swaps });
+    let items = values.map((value, id) => ({ id, value }));
+    let algorithm: Algorithm = "selection";
+    let comparisons = 0;
+    let moves = 0;
+    const push = (
+        phase: Phase,
+        sortedUpTo: number,
+        marks: { scan?: number; minimum?: number; key?: number } = {}
+    ) =>
+        frames.push({
+            items: [...items],
+            algorithm,
+            phase,
+            sortedUpTo,
+            scan: marks.scan ?? null,
+            minimum: marks.minimum ?? null,
+            key: marks.key ?? null,
+            comparisons,
+            moves,
+        });
 
-    push("start", 0, null);
-    for (let pass = 0; pass < count - 1; pass += 1) {
-        let hasSwapped = false;
-        for (let index = 0; index < count - 1 - pass; index += 1) {
+    push("start", 0);
+    for (let start = 0; start < items.length - 1; start += 1) {
+        let minimum = start;
+        for (let scan = start + 1; scan < items.length; scan += 1) {
             comparisons += 1;
-            push("compare", pass + 1, index);
-            if (items[index].value > items[index + 1].value) {
-                [items[index], items[index + 1]] = [items[index + 1], items[index]];
-                swaps += 1;
-                hasSwapped = true;
-                push("swap", pass + 1, index);
-            }
+            if (items[scan].value < items[minimum].value) minimum = scan;
+            push("scan", start, { scan, minimum });
         }
-        sortedFrom = count - 1 - pass;
-        if (!hasSwapped) {
-            sortedFrom = 0;
-            break;
-        }
-        push("pass-done", pass + 1, null);
+        push("found-min", start, { minimum });
+        [items[start], items[minimum]] = [items[minimum], items[start]];
+        if (minimum !== start) moves += 1;
+        push("swap", start + 1, { minimum: start });
     }
-    sortedFrom = 0;
-    push("done", frames[frames.length - 1].pass, null);
+    push("done", items.length);
+
+    // Insertion sort starts again from the same messy row.
+    items = values.map((value, id) => ({ id, value }));
+    algorithm = "insertion";
+    comparisons = 0;
+    moves = 0;
+    push("insertion-start", 1);
+    for (let index = 1; index < items.length; index += 1) {
+        let key = index;
+        push("lift", index, { key });
+        while (key > 0) {
+            comparisons += 1;
+            if (items[key - 1].value <= items[key].value) break;
+            [items[key - 1], items[key]] = [items[key], items[key - 1]];
+            key -= 1;
+            moves += 1;
+            push("shift", index, { key });
+        }
+        push("drop", index + 1, { key });
+    }
+    push("done", items.length);
     return frames;
 }
 
-function pairLabel(frame: Frame): string {
-    if (frame.pair === null) return "";
-    const left = frame.items[frame.pair].value;
-    const right = frame.items[frame.pair + 1].value;
-    if (frame.phase === "swap") return `swapped → ${left}, ${right}`;
-    return left > right ? `${left} > ${right}: swap` : `${left} ≤ ${right}: keep`;
+function message(frame: Frame): string | null {
+    if (frame.phase === "scan" || frame.phase === "found-min") return "min";
+    if (frame.phase === "swap") return "placed";
+    if (frame.phase === "lift" || frame.phase === "shift") return "key";
+    if (frame.phase === "drop") return "drop";
+    return null;
 }
 
 function Scene({ frame }: SimulationProps<Input, Frame>) {
     const count = frame.items.length;
-    const positions = new Map(frame.items.map((item, index) => [item.id, index]));
-    // Draw the block that steps out in front last, so nothing covers it.
-    const drawOrder = [...frame.items].sort((left, right) => {
-        const isStepping = (item: Item) =>
-            frame.phase === "swap" &&
-            frame.pair !== null &&
-            positions.get(item.id) === frame.pair + 1
-                ? 1
-                : 0;
-        return isStepping(left) - isStepping(right);
-    });
+    const marked = frame.algorithm === "selection" ? frame.minimum : frame.key;
+    const isLiftedPhase = frame.phase === "lift" || frame.phase === "shift";
+    const label = message(frame);
 
     return (
-        <Stage label="Bubble sort" caption={`Pass ${frame.pass}`}>
+        <Stage
+            label={frame.algorithm === "selection" ? "Selection sort" : "Insertion sort"}
+            caption={frame.algorithm === "selection" ? "selection sort" : "insertion sort"}
+        >
             <Shelf count={count} gap={GAP} range={null} />
-            {drawOrder.map(item => {
-                const index = positions.get(item.id) ?? 0;
-                const isInPair =
-                    frame.pair !== null && (index === frame.pair || index === frame.pair + 1);
-                const isSorted = index >= frame.sortedFrom;
-                // During a swap the block moving right steps out in front of the other one.
-                const isSteppingOut =
-                    frame.phase === "swap" && frame.pair !== null && index === frame.pair + 1;
+            {frame.items.map((item, index) => {
+                const isDone = frame.phase === "done";
                 let tone: BlockTone = "plain";
-                if (isSorted) tone = "good";
-                if (isInPair) tone = frame.phase === "swap" ? "hot" : "tint";
+                if (index < frame.sortedUpTo)
+                    tone = frame.algorithm === "selection" || isDone ? "good" : "tint";
+                if (index === frame.scan) tone = "dark";
+                if (index === marked && !isDone) tone = "hot";
+                const isLifted = isLiftedPhase && index === frame.key;
                 return (
                     <Block
                         key={item.id}
                         x={index * GAP}
-                        y={isSteppingOut ? 0.75 : 0}
-                        z={SHELF.height + (isInPair ? 0.3 : 0) + (isSteppingOut ? 0.6 : 0)}
+                        y={0}
+                        z={SHELF.height + (isLifted ? 1.2 : 0)}
                         h={item.value * HEIGHT_PER_UNIT}
                         label={item.value}
                         tone={tone}
@@ -117,21 +150,17 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
                     />
                 );
             })}
-            {frame.pair !== null ? (
+            {marked !== null && label ? (
                 <Tag
                     at={[
-                        frame.pair * GAP + GAP / 2 + 0.5,
+                        marked * GAP + 0.5,
                         0.5,
                         SHELF.height +
-                            0.3 +
-                            Math.max(
-                                frame.items[frame.pair].value,
-                                frame.items[frame.pair + 1].value
-                            ) *
-                                HEIGHT_PER_UNIT,
+                            (isLiftedPhase ? 1.2 : 0) +
+                            frame.items[marked].value * HEIGHT_PER_UNIT,
                     ]}
-                    text={pairLabel(frame)}
-                    offset={[0, -56]}
+                    text={label}
+                    offset={[0, -60]}
                     isAccent
                 />
             ) : null}
@@ -139,192 +168,210 @@ function Scene({ frame }: SimulationProps<Input, Frame>) {
     );
 }
 
-function Side({ frame, panel }: SimulationProps<Input, Frame>) {
+function Side({ frame, frames, panel }: SimulationProps<Input, Frame>) {
+    const totals = (algorithm: Algorithm) => {
+        const runs = frames.filter(item => item.algorithm === algorithm);
+        const last = runs[runs.length - 1];
+        return last ? `${last.comparisons} / ${last.moves}` : "–";
+    };
     return (
         <>
-            <SidePanel title="The row" badge={`pass ${frame.pass}`} isHighlighted={panel === "row"}>
+            <SidePanel
+                title="Progress"
+                badge={`${frame.sortedUpTo} / ${frame.items.length} sorted`}
+                isHighlighted={panel === "row"}
+            >
                 <CellRow
                     cells={frame.items.map((item, index) => {
-                        let state: CellState | null = null;
-                        if (index >= frame.sortedFrom) state = "good";
-                        if (
-                            frame.pair !== null &&
-                            (index === frame.pair || index === frame.pair + 1)
-                        )
-                            state = "hot";
+                        let state: CellState | null = index < frame.sortedUpTo ? "good" : null;
+                        if (index === frame.minimum || index === frame.key) state = "hot";
                         return { key: item.id, label: item.value, state };
                     })}
                 />
-                <p className="muted" style={{ marginTop: 8 }}>
-                    Green blocks are in their final place.
-                </p>
-            </SidePanel>
-            <SidePanel title="Work done" isHighlighted={panel === "cost"}>
                 <StatRow
                     label="Comparisons"
                     value={frame.comparisons}
                     tickOn={frame.comparisons}
-                    isActive={frame.phase === "compare"}
+                    isActive={frame.phase === "scan" || frame.phase === "shift"}
                 />
                 <StatRow
-                    label="Swaps"
-                    value={frame.swaps}
-                    tickOn={frame.swaps}
-                    isActive={frame.phase === "swap"}
+                    label={frame.algorithm === "selection" ? "Swaps" : "Shifts"}
+                    value={frame.moves}
+                    tickOn={frame.moves}
+                    isActive={frame.phase === "swap" || frame.phase === "shift"}
                 />
+            </SidePanel>
+            <SidePanel title="Side by side" isHighlighted={panel === "cost"}>
+                <StatRow label="Selection" hint="compares / swaps" value={totals("selection")} />
+                <StatRow label="Insertion" hint="compares / shifts" value={totals("insertion")} />
+                <p className="muted">Both are O(n²) in the worst case.</p>
             </SidePanel>
         </>
     );
 }
 
-const DEFAULT_INPUT: Input = { values: [5, 2, 8, 3, 9, 1, 6] };
+const PHASE_LINES: Record<Phase, number[]> = {
+    start: [1],
+    scan: [3],
+    "found-min": [3],
+    swap: [4],
+    "insertion-start": [5, 6],
+    lift: [7],
+    shift: [8, 9],
+    drop: [10],
+    done: [2],
+};
+
+const DEFAULT_INPUT: Input = { values: [5, 2, 8, 3, 1, 6] };
 const TOUR = makeFrames(DEFAULT_INPUT);
 const at = frameFinder(TOUR, "simple-sorts");
+const dropOf = (value: number) =>
+    at(frame => frame.phase === "drop" && frame.items[frame.key ?? 0].value === value);
 
 export const simpleSorts: Lesson<Input, Frame> = {
     id: "simple-sorts",
     pseudocode: [
-        "bubble_sort(a):",
-        "    for pass in 1 .. n-1:",
-        "        swapped = false",
-        "        for j in 0 .. n-1-pass:",
-        "            if a[j] > a[j+1]:",
-        "                swap a[j], a[j+1]",
-        "                swapped = true",
-        "        if not swapped: return",
+        "selection_sort(a):",
+        "    for i in 0 .. n - 2:",
+        "        m = slot of the smallest in a[i..]",
+        "        swap a[i], a[m]",
+        "insertion_sort(a):",
+        "    for i in 1 .. n - 1:",
+        "        lift key = a[i]",
+        "        while the value left of key is bigger:",
+        "            shift that value one slot right",
+        "        drop key into the gap",
     ],
     input: DEFAULT_INPUT,
     makeFrames,
-    tourFrames: TOUR,
     steps: [
         {
-            title: "A messy row",
-            short: "Messy row",
+            title: "Put them in order",
+            short: "The task",
             kind: "problem",
             frame: 0,
             body: (
                 <p>
-                    Seven blocks, each as tall as its number. We want them in order, shortest to
-                    tallest, using only one move: <strong>swap two neighbours</strong>.
+                    Six blocks, each as tall as its number. We want them shortest to tallest. Two
+                    simple ways to do it build a <strong>sorted part</strong> on the left, one block
+                    at a time.
                 </p>
             ),
         },
         {
-            title: "Compare a pair",
-            panel: "code",
-            short: "Compare",
+            title: "Selection: find the smallest",
+            short: "Smallest",
             kind: "step",
-            frame: at(frame => frame.phase === "compare"),
-            body: (
-                <p>
-                    Start at the left. Look at blocks 0 and 1: <strong>5</strong> and{" "}
-                    <strong>2</strong>. The bigger one is on the left, so they are in the wrong
-                    order.
-                </p>
-            ),
-        },
-        {
-            title: "Swap them",
-            short: "Swap",
-            kind: "step",
-            frame: at(frame => frame.phase === "swap"),
-            body: (
-                <p>Swap the pair. Then slide one place to the right and compare the next pair.</p>
-            ),
-        },
-        {
-            title: "Keep pairs that are fine",
-            short: "Keep",
-            kind: "step",
-            frame: at(frame => frame.phase === "compare" && frame.pair === 1),
-            body: (
-                <p>
-                    5 and 8 are already in order, so nothing moves. Only out-of-order neighbours are
-                    swapped.
-                </p>
-            ),
-        },
-        {
-            title: "The biggest bubbles up",
+            badge: "Selection sort",
+            frame: at(frame => frame.phase === "found-min" && frame.sortedUpTo === 0),
             panel: "row",
-            short: "Pass 1",
-            kind: "result",
-            frame: at(frame => frame.phase === "pass-done"),
             body: (
                 <p>
-                    After one sweep, the tallest block (9) has been carried all the way to the right
-                    end. It is now in its final place.
+                    Walk the whole row and remember the smallest value seen so far. After five
+                    comparisons the <code>min</code> marker sits on <strong>1</strong>. Swap it into
+                    slot 0.
                 </p>
             ),
-            note: {
-                label: "KEY IDEA",
-                text: "Each pass locks one more block into place at the end.",
-            },
         },
         {
-            title: "Repeat on the rest",
-            short: "Pass 2",
+            title: "Then the next smallest",
+            short: "Next",
             kind: "step",
-            frame: at(frame => frame.phase === "pass-done" && frame.pass === 2),
+            badge: "Selection sort",
+            frame: at(
+                frame =>
+                    frame.algorithm === "selection" &&
+                    frame.phase === "swap" &&
+                    frame.sortedUpTo === 3
+            ),
             body: (
                 <p>
-                    The next pass stops one block earlier, because the end is already done. Now 8 is
-                    locked in too.
+                    Each pass scans only the unsorted part. 2 was already in place, then 3 was found
+                    and swapped with 8. The green part grows by one block per pass.
                 </p>
             ),
         },
         {
-            title: "Sorted",
+            title: "Until nothing is left",
             short: "Sorted",
             kind: "result",
-            frame: TOUR.length - 1,
+            badge: "Selection sort",
+            frame: at(frame => frame.algorithm === "selection" && frame.phase === "done"),
+            panel: "row",
             body: (
                 <p>
-                    Passes continue until one makes no swaps at all. Then every pair is in order, so
-                    the whole row is sorted.
-                </p>
-            ),
-        },
-        {
-            title: "What it costs",
-            panel: "cost",
-            short: "Cost",
-            kind: "cost",
-            frame: TOUR.length - 1,
-            body: (
-                <p>
-                    Up to n − 1 passes, each with up to n − 1 comparisons: <strong>O(n²)</strong>.
-                    On input that is already sorted, one pass with no swaps ends it: O(n).
+                    When one block is left it must be the largest, so the row is sorted. Selection
+                    sort did very few swaps, but it compared every remaining pair.
                 </p>
             ),
             note: {
-                label: "IN PRACTICE",
-                text: "Bubble sort is for learning. Real libraries use O(n log n) sorts.",
-                tone: "warn",
+                label: "COST",
+                text: "5 + 4 + 3 + 2 + 1 = 15 comparisons, whatever the input: O(n²).",
+                tone: "scale",
             },
         },
         {
-            title: "A close cousin: insertion sort",
+            title: "Insertion: a sorted part",
             short: "Insertion",
-            kind: "idea",
-            frame: TOUR.length - 1,
+            kind: "concept",
+            badge: "Insertion sort",
+            frame: at(frame => frame.phase === "insertion-start"),
             body: (
                 <p>
-                    Insertion sort takes each block in turn and slides it left until it fits among
-                    the blocks already sorted. It is also <strong>O(n²)</strong> in the worst case,
-                    but it does fewer swaps, and on nearly sorted input it is close to O(n).
+                    Start again from the messy row. A single block on its own is already sorted, so
+                    the sorted part begins as just <strong>5</strong>.
+                </p>
+            ),
+        },
+        {
+            title: "Lift, shift, drop",
+            short: "Insert 3",
+            kind: "step",
+            badge: "Insertion sort",
+            frame: dropOf(3),
+            body: (
+                <p>
+                    Lift the next block, the <code>key</code>. Slide each bigger block in the sorted
+                    part one slot right, then drop the key into the gap. 3 passed 8 and 5 and
+                    stopped at 2.
+                </p>
+            ),
+        },
+        {
+            title: "Only as far as needed",
+            short: "Insert 6",
+            kind: "step",
+            badge: "Insertion sort",
+            frame: dropOf(6),
+            body: (
+                <p>
+                    The key stops as soon as the block to its left is not bigger. 6 only had to pass
+                    8. A row that is almost sorted needs almost no shifting.
+                </p>
+            ),
+        },
+        {
+            title: "Simple, and sometimes right",
+            short: "Compare",
+            kind: "result",
+            badge: "Compare",
+            frame: TOUR.length - 1,
+            panel: "cost",
+            body: (
+                <p>
+                    Both sorts are <strong>O(n²)</strong> in the worst case, but they are short,
+                    need no extra memory, and are quick on small rows. Insertion sort did 11
+                    comparisons here against selection sort's 15.
                 </p>
             ),
             note: {
-                label: "NOTICE",
-                text: "Both are simple sorts: they only compare and swap neighbours.",
+                label: "ALSO",
+                text: "Fast library sorts switch to insertion sort for short runs of a few items.",
+                tone: "idea",
             },
         },
     ],
-    activeLines: frame =>
-        ({ start: [1, 2, 3], compare: [4, 5], swap: [6, 7], "pass-done": [2, 3], done: [8] })[
-            frame.phase
-        ],
+    activeLines: frame => PHASE_LINES[frame.phase],
     Scene,
     Side,
 };
