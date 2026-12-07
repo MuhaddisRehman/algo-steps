@@ -66,6 +66,11 @@ library.
 - Do not copy the original site's code, lesson text or art. All lesson content is written for this
   project. Keep our own name (AlgoSteps) and logo. The "designed by @DilumSanjaya" link is credit
   and stays.
+- Each feature or change gets its own short-lived branch from `main`, named
+  `<type>/AS-<n>-<short-description>` (e.g. `refactor/AS-2-shelf-row`). There is no ticket tracker:
+  `AS-<n>` is a running number, one higher than the highest used in any branch or merge commit
+  (`git log --all --oneline | grep -o 'AS-[0-9]*'`). Merge it back into `main` with `--no-ff` when
+  done and delete it. Do not commit straight to `main`.
 - Commits use `<type>(<scope>): <subject>` and must **not** have an AI co-author line.
 - Prettier: 4-space indent, double quotes, width 100, trailing commas es5, `arrowParens: avoid`.
 - Files are kebab-case. Names are not abbreviated, and booleans use the `is`/`has`/`can`/`should`
