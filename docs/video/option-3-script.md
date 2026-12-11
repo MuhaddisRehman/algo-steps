@@ -36,7 +36,7 @@ folder, then point at the progress bar.
 > The whole course is here: fourteen chapters and eighty-six lessons, from Big-O and arrays to
 > graphs, dynamic programming and P versus NP. That is five hundred and twenty-nine steps, with the
 > same step counts as the original. The sidebar keeps track of finished lessons and shows progress
-> per chapter.
+> per chapter, and the step count next to each lesson tells you how long its tour is.
 
 ## 3. A lesson, step by step (0:45 – 1:30)
 
@@ -51,7 +51,8 @@ Pause on the step where the range halves, and on the last step where the target 
 > an outline. The timeline at the top fills in as I go, and the camera moves to fit each scene.
 >
 > Every frame comes from actually running the algorithm, so the animation can never drift away
-> from what the code does.
+> from what the code does. I can also click any point on the timeline to jump straight to that
+> step, or go back to see the previous state again.
 
 ## 4. More simulations (1:30 – 2:05)
 
@@ -64,7 +65,8 @@ filling in).
 > The same building blocks draw every kind of structure. Here a heap sifts a new value up to its
 > place. Here breadth-first search spreads out from the start, one layer at a time, using a queue.
 > And here dynamic programming fills a table of route counts, each cell built from the one above
-> and the one to the left.
+> and the one to the left. On the last step of each lesson, the Next button becomes a link to the
+> next lesson, so the whole course can be followed as one path.
 
 ## 5. Finding things and settings (2:05 – 2:35)
 
@@ -88,7 +90,8 @@ the site on the last step of a lesson.
 
 > AlgoSteps is built with React, TypeScript and Vite, with hand-drawn SVG and no animation
 > libraries. Each lesson loads only when you open it, so the first visit stays small. The full
-> source and setup steps are on GitHub. Thanks for watching.
+> source, setup steps and the plans I followed are on GitHub, along with a log of every prompt I
+> gave my AI coding agent while building it. Thanks for watching.
 
 ---
 
