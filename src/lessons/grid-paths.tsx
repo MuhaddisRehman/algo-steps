@@ -64,10 +64,7 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
             (row === currentRow && column === currentColumn - 1));
 
     return (
-        <Stage
-            label="Counting paths through a grid"
-            caption="moves: right or down only"
-        >
+        <Stage label="Counting paths through a grid" caption="moves: right or down only">
             {cells.map(([row, column]) => {
                 const value = frame.table[row][column];
                 const isCurrent = row === currentRow && column === currentColumn;

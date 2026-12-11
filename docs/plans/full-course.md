@@ -51,14 +51,15 @@ structure and scene; they write all text themselves.
 
 ### 3. Four parallel agents (worktrees), ~17 lessons each
 
-| Agent | Chapters | New lessons |
-|---|---|---|
-| A | 01 Foundations, 02 Arrays & Strings, 03 Linked Lists | 17 |
-| B | 04 Stacks & Queues, 05 Hashing, 06 Trees | 17 |
-| C | 07 Heaps, 08 Graphs, 10 Greedy | 17 |
-| D | 09 Sorting & Searching, 11 Backtracking, 12 Dynamic Programming, 13 Bits | 17 |
+| Agent | Chapters                                                                 | New lessons |
+| ----- | ------------------------------------------------------------------------ | ----------- |
+| A     | 01 Foundations, 02 Arrays & Strings, 03 Linked Lists                     | 17          |
+| B     | 04 Stacks & Queues, 05 Hashing, 06 Trees                                 | 17          |
+| C     | 07 Heaps, 08 Graphs, 10 Greedy                                           | 17          |
+| D     | 09 Sorting & Searching, 11 Backtracking, 12 Dynamic Programming, 13 Bits | 17          |
 
 Each agent, on its own branch `feat/AS-<n>-<chapters>` in an isolated worktree:
+
 - builds each lesson as `src/lessons/<id>.tsx` following the recipe: real algorithm in
   `makeFrames`, steps matching the audited count/kinds/panels, own text and pseudocode;
 - also brings the already-built lessons in its chapters to the original's step count;

@@ -27,11 +27,7 @@ function prefersReducedMotion(): boolean {
 function fit(scene: ViewBox, stageWidth: number, stageHeight: number): ViewBox {
     const [x, y, width, height] = scene;
     const aspect = stageWidth / stageHeight;
-    const fittedWidth = Math.max(
-        width / FILL,
-        (height / FILL) * aspect,
-        stageWidth / MAX_SCALE
-    );
+    const fittedWidth = Math.max(width / FILL, (height / FILL) * aspect, stageWidth / MAX_SCALE);
     const fittedHeight = fittedWidth / aspect;
     const centreX = x + width / 2;
     const centreY = y + height / 2;
