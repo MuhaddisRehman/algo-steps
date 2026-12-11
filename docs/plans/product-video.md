@@ -49,7 +49,7 @@ Step 1 replaces it.
 | 5   | Pillar 2: one visual language | 1:24–1:54 | 70    | Binary Heaps, BFS and Grid Paths: a staggered split screen, then each one full screen. Overlay counters: 14 chapters · 86 lessons · 529 steps.                                                                   | The same building blocks draw heaps, graphs and DP tables, across the whole course.                          |
 | 6   | Pillar 3: built for everyone  | 1:54–2:22 | 65    | Control K finder search for "swap". Arabic flips the page right-to-left. Diagonal wipe from dark to light theme. Overlay chips: "21 languages", "reduced motion respected".                                      | Finder, languages, themes, accessibility.                                                                    |
 | 7   | Under the hood                | 2:22–2:48 | 50    | Live footage stays in the background. Tech chips (React 19, TypeScript, Vite, hand-drawn SVG), a three-box diagram (makeFrames → frame → Scene) and a chip "each lesson loads in 1–7 kB".                        | How it is built and why it stays fast.                                                                       |
-| 8   | End card                      | 2:48–3:00 | 15    | GitHub URL with a QR code, "Muhaddis Rehman · MSCS26002 · CS591", "Original design: Dilum Sanjaya". The music resolves.                                                                                          | Try it, read the code.                                                                                       |
+| 8   | End card                      | 2:48–3:00 | 15    | Live Vercel URL with a QR code to it, the GitHub URL beneath, "Muhaddis Rehman · MSCS26002 · CS591", "Original design: Dilum Sanjaya". The music resolves.                                                       | Try it live, read the code.                                                                                  |
 
 The live share: scene 1 (montage), scene 3 from 0:26, and scenes 4–7 show real footage. That is
 about 2:30 of 3:00, which is 83%.
@@ -205,7 +205,9 @@ beats a polished one delivered late.
 
 ## Open items
 
-- **A live link for the end card.** Deploying to Vercel would give one, but only with the user's
-  explicit yes. Without it, the end card shows the GitHub URL and a QR code for it.
+- **The live link for the end card.** The user deploys the site to Vercel. Before step 7, get the
+  final URL from the user and check that it opens a lesson, such as `/#/binary-search/1`. The QR
+  code points at that URL. Footage is still captured from the local `pnpm preview` build, so takes
+  don't depend on the network.
 - **HyperFrames details.** Capture and captions were only partly documented online. Step 4 reads
   the CLI help before relying on them, and the fallback covers a failure.
