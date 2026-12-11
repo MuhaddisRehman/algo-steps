@@ -14,6 +14,8 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
 - [`plans/visual-parity.md`](plans/visual-parity.md) covers matching the look section by section:
   tokens, top bar, sidebar, lesson head, stage, timeline, rail, overlays, scene, light theme and
   responsive layout. **Done.**
+- [`plans/product-video.md`](plans/product-video.md) covers the 3-minute product video for
+  Option 3. **Planned.**
 - [`plans/full-course.md`](plans/full-course.md) covers building every lesson (86 lessons, 529
   steps, matching the original's step counts, badges, notes and panels), with
   [`plans/lesson-recipe.md`](plans/lesson-recipe.md) as the recipe. **Done.**
@@ -58,11 +60,11 @@ Deliberate differences from the original:
 
 1. ~~User review of the clone.~~ Accepted on 11 Dec 2026.
 2. Option 3 (repository plus video):
-    1. Push `main` to the public GitHub repository (only with the user's yes) and attach its URL
-       in Google Classroom.
-    2. Narrate [`video/option-3-script.md`](video/option-3-script.md) with ElevenLabs, record
-       the walkthrough to match it, and edit them into a 3-minute `muhaddis_mscs26002.mp4`.
-       _(current step)_
+    1. ~~Push `main` to the public GitHub repository.~~ Done on 11 Dec 2026; attach its URL in
+       Google Classroom.
+    2. Make the 3-minute product video `muhaddis_mscs26002.mp4` as planned in
+       [`plans/product-video.md`](plans/product-video.md): HyperFrames for the edit, automated
+       footage of the site, ElevenLabs narration and music. _(current step)_
 3. Option 1: write the proposal PDF, then its 3-minute video.
 4. Optional, only with the user's explicit yes: deploy to Vercel.
 
