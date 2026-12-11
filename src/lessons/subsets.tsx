@@ -69,10 +69,7 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     });
 
     return (
-        <Stage
-            label="Decision tree of take or leave"
-            caption="left = leave it, right = take it"
-        >
+        <Stage label="Decision tree of take or leave" caption="left = leave it, right = take it">
             {Array.from({ length: levels }, (_, level) => (
                 <FloorText
                     key={`level-${level}`}

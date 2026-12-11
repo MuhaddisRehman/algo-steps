@@ -26,12 +26,12 @@ the site is not identical, the animations are not there either https://byte-size
 
 ## 5. 2026-12-07 02:05:11
 
-no script before completing the website clone 
+no script before completing the website clone
 /plan plan first to make sure everything is the same with that website
 
 ## 6. 2026-12-07 03:30:22
 
-*(2 screenshots attached)*
+_(2 screenshots attached)_
 
 ## 7. 2026-12-07 03:30:26
 
@@ -47,7 +47,7 @@ the header design doesn't match use claude in chrome to check both and create a 
 
 ## 10. 2026-12-07 04:13:19
 
-*(2 screenshots attached)*
+_(2 screenshots attached)_
 
 ## 11. 2026-12-07 04:21:31
 
@@ -127,7 +127,7 @@ start next
 
 ## 30. 2026-12-07 05:29:16
 
-*(answer to "Do you accept the clone as it is?")* Not yet, compare it for me
+_(answer to "Do you accept the clone as it is?")_ Not yet, compare it for me
 
 ## 31. 2026-12-07 05:29:20
 
@@ -143,15 +143,15 @@ go ahead
 
 ## 34. 2026-12-07 06:20:29
 
-*(answer to "71 lessons are still coming soon (about 440 steps), and the deadline is Sun 13 Dec, with both videos still to make. How should I build them?")* Parallel agents (Recommended)
+_(answer to "71 lessons are still coming soon (about 440 steps), and the deadline is Sun 13 Dec, with both videos still to make. How should I build them?")_ Parallel agents (Recommended)
 
 ## 35. 2026-12-07 06:20:29
 
-*(answer to "The project rules say lesson text, code and art must be our own, not copied from the original. So the new lessons would follow the original's topics, order and step counts, but with our own wording and scenes. OK?")* it doesn't to be our own just copy the content exactly it is our professor's site that he gave us to copy to test us how well we can use our ai agents
+_(answer to "The project rules say lesson text, code and art must be our own, not copied from the original. So the new lessons would follow the original's topics, order and step counts, but with our own wording and scenes. OK?")_ it doesn't to be our own just copy the content exactly it is our professor's site that he gave us to copy to test us how well we can use our ai agents
 
 ## 36. 2026-12-07 06:29:40
 
-*(approved the plan "build every remaining lesson so AlgoSteps has the original's full course")*
+_(approved the plan "build every remaining lesson so AlgoSteps has the original's full course")_
 
 ## 37. 2026-12-07 13:44:51
 
@@ -179,4 +179,8 @@ ok
 
 ## 43. 2026-12-07 20:51:12
 
-*(approved the plan "code splitting with lazy-loaded functional components (AS-10)")*
+_(approved the plan "code splitting with lazy-loaded functional components (AS-10)")_
+
+## 44. 2026-12-11 06:15:17
+
+clean up

@@ -61,14 +61,14 @@ export const camelCaseId: Lesson<Input, Frame> = {
 Never set a viewBox: `Stage` fits the camera to each step. Use the shared pieces in
 `src/components/iso/`:
 
-| Piece | Use it for |
-|---|---|
-| `BlockRow` (+ `slotX`, `onShelf` from `layout.ts`) | arrays, strings, windows, stacks laid flat, sorting passes |
-| `GridBoard` (+ `cellAt`) | DP tables, matrices, boards, mazes, bitsets |
-| `NodeGraph` with `heapPosition`, `binaryTreeLayout`, `treeLayout` or `circleLayout` | heaps, trees, tries, recursion trees, graphs (`isDirected`, edge `label` for weights) |
-| `Block` | anything else: a stack is blocks with growing `z`, a linked list is blocks with `FloorArrow`s |
-| `Tag` | a label pinned to a point, `isAccent` for the step's main message |
-| `FloorText`, `FloorEdge`, `FloorArrow`, `Shelf` | floor labels, lines, pointers, platforms |
+| Piece                                                                               | Use it for                                                                                    |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `BlockRow` (+ `slotX`, `onShelf` from `layout.ts`)                                  | arrays, strings, windows, stacks laid flat, sorting passes                                    |
+| `GridBoard` (+ `cellAt`)                                                            | DP tables, matrices, boards, mazes, bitsets                                                   |
+| `NodeGraph` with `heapPosition`, `binaryTreeLayout`, `treeLayout` or `circleLayout` | heaps, trees, tries, recursion trees, graphs (`isDirected`, edge `label` for weights)         |
+| `Block`                                                                             | anything else: a stack is blocks with growing `z`, a linked list is blocks with `FloorArrow`s |
+| `Tag`                                                                               | a label pinned to a point, `isAccent` for the step's main message                             |
+| `FloorText`, `FloorEdge`, `FloorArrow`, `Shelf`                                     | floor labels, lines, pointers, platforms                                                      |
 
 Block tones: `plain`, `hot` (being changed), `tint` (in range or on the path), `good` (done or
 found), `dark` (being compared), `faded` (ruled out), `ghost` (empty slot, dashed). Keep scenes to

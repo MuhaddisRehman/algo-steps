@@ -41,10 +41,7 @@ function Scene({ input, frame }: SimulationProps<Input, Frame>) {
     const { values, target } = input;
     const isGood = frame.phase === "verify" || frame.phase === "found";
     return (
-        <Stage
-            label={`Pick numbers that add to ${target}`}
-            caption={`target = ${target}`}
-        >
+        <Stage label={`Pick numbers that add to ${target}`} caption={`target = ${target}`}>
             <Shelf count={values.length} gap={GAP} />
             {values.map((value, index) => {
                 const isChosen = frame.chosen.includes(index);
@@ -80,7 +77,9 @@ function Side({ input, frame, panel }: SimulationProps<Input, Frame>) {
         <>
             <SidePanel
                 title={frame.phase === "verify" ? "Checking an answer" : "Searching for one"}
-                badge={frame.phase === "verify" ? "1 check" : countLabel(frame.tries, "try", "tries")}
+                badge={
+                    frame.phase === "verify" ? "1 check" : countLabel(frame.tries, "try", "tries")
+                }
                 isHighlighted={panel === "work"}
             >
                 <StatRow

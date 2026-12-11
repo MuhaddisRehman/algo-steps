@@ -176,8 +176,11 @@ function Side({ input, frame, frames, frameIndex, panel }: SimulationProps<Input
                     label="Search space"
                     cells={input.values.map((value, index) => {
                         let state: CellState = "live";
-                        if (frame.middle === index) state = frame.phase === "found" ? "good" : "hot";
-                        else if (index < frame.low || index > frame.high) state = "dead";
+                        if (frame.middle === index) {
+                            state = frame.phase === "found" ? "good" : "hot";
+                        } else if (index < frame.low || index > frame.high) {
+                            state = "dead";
+                        }
                         return { label: value, state };
                     })}
                 />
