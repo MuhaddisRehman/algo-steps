@@ -4,8 +4,6 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
 
 - Option 3: this site, a clone of https://byte-sized-algorithms.vercel.app, plus a 3-minute
   ElevenLabs-narrated demo video.
-- Option 1: a proposal PDF (`muhaddis_mscs26002.pdf`, expanded from
-  `CS591/Assignments/03Assignment/task2-proposal.html`) plus its own 3-minute video.
 
 ## Plans
 
@@ -15,7 +13,7 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
   tokens, top bar, sidebar, lesson head, stage, timeline, rail, overlays, scene, light theme and
   responsive layout. **Done.**
 - [`plans/product-video.md`](plans/product-video.md) covers the 3-minute product video for
-  Option 3. **Planned.**
+  Option 3, revised after an audit (AS-16). **Planned.**
 - [`plans/full-course.md`](plans/full-course.md) covers building every lesson (86 lessons, 529
   steps, matching the original's step counts, badges, notes and panels), with
   [`plans/lesson-recipe.md`](plans/lesson-recipe.md) as the recipe. **Done.**
@@ -40,6 +38,8 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
 | AS-9    | Full course: all 86 lessons, 529 steps, matching the original's step counts                                                                                                             |
 | AS-10   | Code splitting: each lesson is a lazy-loaded chunk, the next lesson is prefetched                                                                                                       |
 | AS-11   | Prettier run over source, docs and tsconfig files                                                                                                                                       |
+| AS-15   | Product video planned (`plans/product-video.md`)                                                                                                                                        |
+| AS-16   | Video plan audited; Option 1 dropped from the work                                                                                                                                      |
 | AS-12   | README updated for the full course; Option 3 video script written                                                                                                                       |
 | AS-3    | Stage camera fits each step's scene to the stage's shape and eases between steps, as the original does; Big-O labels and n tag no longer hidden; Binary Search target rests on its base |
 
@@ -65,8 +65,7 @@ Deliberate differences from the original:
     2. Make the 3-minute product video `muhaddis_mscs26002.mp4` as planned in
        [`plans/product-video.md`](plans/product-video.md): HyperFrames for the edit, automated
        footage of the site, ElevenLabs narration and music. _(current step)_
-3. Option 1: write the proposal PDF, then its 3-minute video.
-4. Optional, only with the user's explicit yes: deploy to Vercel.
+3. Optional, only with the user's explicit yes: deploy to Vercel.
 
 ## Rules for this project
 
