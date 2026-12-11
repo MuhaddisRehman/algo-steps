@@ -38,29 +38,31 @@ for Data Science_. It clones the layout, navigation and interaction style of
 - **Name and logo** are our own (AlgoSteps), so the public repository does not use their brand.
 - **All lesson text, subtitles, artwork and code were written for this project.** The original is a
   paid product and its source is not public, so nothing was copied.
-- **One lesson per chapter is built** (15 in total). The other 71 appear in the outline and the finder
-  and open a "coming soon" page in the same layout.
+- **Some lessons use their own example data**, such as P vs NP, which checks a subset-sum answer
+  where the original plans a delivery round.
 - **Translations cover the interface only.** Lesson content stays in English.
 
-## Built lessons
+## Lessons
 
-| Chapter                | Lesson               | What the simulation shows                                   |
-| ---------------------- | -------------------- | ----------------------------------------------------------- |
-| 01 Foundations         | Big-O Notation       | Step counts of O(1), O(log n), O(n), O(n²) as n grows       |
-| 02 Arrays & Strings    | Two Pointers         | Pair-sum search walking inward from both ends               |
-| 03 Linked Lists        | Singly Linked Lists  | Walking links, adding at the head, unlinking a node         |
-| 04 Stacks & Queues     | Balanced Brackets    | Push and pop on a stack while reading the text              |
-| 05 Hashing             | Hash Tables          | Keys hashed into buckets, a collision, a lookup             |
-| 06 Trees               | Binary Search Trees  | Insert paths, the finished tree, a search in three compares |
-| 07 Heaps               | Binary Heaps         | Push with sift-up, pop with sift-down, the array view       |
-| 08 Graphs              | Breadth-First Search | The queue, layers of distance and the shortest-path tree    |
-| 09 Sorting & Searching | Binary Search        | The search range halving until the target lands             |
-| 09 Sorting & Searching | Simple Sorts         | Neighbour comparisons, swaps and the sorted tail growing    |
-| 10 Greedy Algorithms   | Interval Scheduling  | Sort by finish time, then keep or skip each meeting         |
-| 11 Backtracking        | Subsets              | The take-or-leave decision tree explored depth-first        |
-| 12 Dynamic Programming | Grid Paths           | A table of route counts filled from above and from the left |
-| 13 Bit Manipulation    | Bits & Masks         | Setting, clearing and testing bits with masks, and shifting |
-| 14 Hard Problems       | P vs NP              | Checking a subset-sum answer versus searching for one       |
+All 86 lessons of the original's course are built, 529 steps in total, with the same step count,
+step types, notes and side panels per lesson as the original.
+
+| Chapter                | Lessons | Steps | Examples                                                  |
+| ---------------------- | ------- | ----- | --------------------------------------------------------- |
+| 01 Foundations         | 4       | 28    | Big-O, memory and pointers, recursion, divide and conquer |
+| 02 Arrays & Strings    | 10      | 60    | two pointers, sliding window, prefix sums, KMP search     |
+| 03 Linked Lists        | 6       | 40    | fast and slow pointers, reversing a list, LRU cache       |
+| 04 Stacks & Queues     | 7       | 46    | balanced brackets, deques, monotonic stack and queue      |
+| 05 Hashing             | 5       | 29    | hash tables, collision handling, Bloom filters            |
+| 06 Trees               | 8       | 47    | binary search trees, traversals, tries, segment trees     |
+| 07 Heaps               | 6       | 36    | binary heaps, top-k problems, median of a stream          |
+| 08 Graphs              | 13      | 75    | BFS, DFS, topological sort, shortest paths, union-find    |
+| 09 Sorting & Searching | 8       | 54    | binary search, merge sort, quick sort, radix sort         |
+| 10 Greedy Algorithms   | 3       | 18    | interval scheduling, Huffman coding                       |
+| 11 Backtracking        | 4       | 24    | subsets, permutations, N-Queens, solving a maze           |
+| 12 Dynamic Programming | 8       | 47    | memoization, knapsack, edit distance, LIS                 |
+| 13 Bit Manipulation    | 3       | 19    | bits and masks, bit tricks, bitsets                       |
+| 14 Hard Problems       | 1       | 6     | P vs NP                                                   |
 
 ## Setup
 
@@ -96,8 +98,13 @@ Each lesson is one object (see `src/lessons/types.ts`):
 Because the frames come from actually running the algorithm, the animation cannot drift from what
 the algorithm does.
 
-The course outline is in `src/lessons/catalogue.ts`, and `src/lessons/index.ts` joins it with the
-built lessons. The isometric drawing is in `src/lib/iso.ts` (projection maths) and
+The course outline is in `src/lessons/catalogue.ts` (chapters, lesson titles and step counts).
+Each chapter has a registry in `src/lessons/chapters/` that loads its lessons on demand, and
+`src/lessons/index.ts` joins them with the outline.
+
+**Code splitting:** every lesson is its own small chunk (1–7 kB), fetched the first time it is
+opened, and the next lesson is prefetched in the background. The first visit only downloads React,
+the app shell and the shared drawing code. The isometric drawing is in `src/lib/iso.ts` (projection maths) and
 `src/components/iso/` (blocks, shelves, tags, floor text, edges and arrows). Interface strings for
 all 21 languages are in `src/lib/i18n.ts`.
 
@@ -108,18 +115,23 @@ src/
   app.tsx                 routing, finder, toasts, language provider
   components/             top bar, sidebar, finder, language menu, step card, timeline, panels
     iso/                  isometric SVG primitives
-  lessons/                course catalogue, one file per built lesson, shared types
+  lessons/                course catalogue, one file per lesson, shared types
+    chapters/             one registry per chapter with a lazy loader per lesson
   lib/                    projection maths, routing, theme, progress, recent lessons, i18n
-  pages/                  lesson page and coming-soon page
+  pages/                  lesson page, its lazy-loading wrapper and the coming-soon page
   styles/                 index.css imports tokens.css (dark and light) and one file per area
-docs/plans/               the plan used to match the original
+docs/plans/               the plans used to match the original, and the lesson recipe
+docs/prompts.md           every prompt used to build the project with Claude Code
 ```
 
 ## Adding a lesson
 
+The full recipe is `docs/plans/lesson-recipe.md`. In short:
+
 1. Create `src/lessons/<id>.tsx` exporting a `Lesson<Input, Frame>` whose `id` matches an entry in
    `catalogue.ts`.
-2. Add it to the `BUILT` array in `src/lessons/index.ts`.
+2. Add a loader line for it to its chapter file in `src/lessons/chapters/`.
+3. Set its step count in its `catalogue.ts` row (in dev, a mismatch is logged).
 
 Shared pieces for the lesson file:
 
