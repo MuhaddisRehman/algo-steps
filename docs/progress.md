@@ -18,7 +18,7 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
   steps, matching the original's step counts, badges, notes and panels), with
   [`plans/lesson-recipe.md`](plans/lesson-recipe.md) as the recipe. **Done.**
 
-## Done (as of 7 Dec 2026; all 86 lessons built)
+## Done (clone accepted on 11 Dec 2026)
 
 | Commit  | What                                                                                                                                                                                    |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,6 +35,10 @@ CS591 final project, due **Sun 13 Dec 2026, 23:59**. File naming: `muhaddis_mscs
 | AS-6    | Chapters 04–06: 17 new lessons; Balanced Brackets, Hash Tables and BSTs matched                                                                                                         |
 | AS-7    | Chapters 07, 08, 10: 19 new lessons; Binary Heaps, BFS and Interval Scheduling matched                                                                                                  |
 | AS-8    | Chapters 09, 11–14: 16 new lessons; Binary Search, Simple Sorts, Subsets, Grid Paths, Bits & Masks and P vs NP matched                                                                  |
+| AS-9    | Full course: all 86 lessons, 529 steps, matching the original's step counts                                                                                                             |
+| AS-10   | Code splitting: each lesson is a lazy-loaded chunk, the next lesson is prefetched                                                                                                       |
+| AS-11   | Prettier run over source, docs and tsconfig files                                                                                                                                       |
+| AS-12   | README updated for the full course; Option 3 video script written                                                                                                                       |
 | AS-3    | Stage camera fits each step's scene to the stage's shape and eases between steps, as the original does; Big-O labels and n tag no longer hidden; Binary Search target rests on its base |
 
 Checks run: `pnpm exec tsc -b`, `pnpm lint` and `pnpm build` pass. Compared with the original in
@@ -52,16 +56,18 @@ Deliberate differences from the original:
 
 ## Next
 
-1. **User review of the clone.** Fix any further differences the user points out. _(current step)_
-2. After the user accepts the clone:
-    1. Option 3: write the demo video script, generate the ElevenLabs narration, record and edit
-       the 3-minute video.
-    2. Option 1: write the proposal PDF, then its 3-minute video.
-3. Optional, only with the user's explicit yes: deploy to Vercel.
+1. ~~User review of the clone.~~ Accepted on 11 Dec 2026.
+2. Option 3 (repository plus video):
+    1. Push `main` to the public GitHub repository (only with the user's yes) and attach its URL
+       in Google Classroom.
+    2. Narrate [`video/option-3-script.md`](video/option-3-script.md) with ElevenLabs, record
+       the walkthrough to match it, and edit them into a 3-minute `muhaddis_mscs26002.mp4`.
+       _(current step)_
+3. Option 1: write the proposal PDF, then its 3-minute video.
+4. Optional, only with the user's explicit yes: deploy to Vercel.
 
 ## Rules for this project
 
-- No video script until the clone is accepted.
 - Do not copy the original's code, text or art.
 - Use pnpm.
 - Commit format `<type>(<scope>): <subject>`, with no AI co-author line.
