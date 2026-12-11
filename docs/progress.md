@@ -65,7 +65,7 @@ Deliberate differences from the original:
     2. Make the 3-minute product video `muhaddis_mscs26002.mp4` as planned in
        [`plans/product-video.md`](plans/product-video.md): HyperFrames for the edit, automated
        footage of the site, ElevenLabs narration and music. _(current step)_
-3. Optional, only with the user's explicit yes: deploy to Vercel.
+3. The user deploys the site to Vercel. Its URL goes on the video's end card.
 
 ## Rules for this project
 
