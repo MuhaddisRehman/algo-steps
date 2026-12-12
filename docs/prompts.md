@@ -281,3 +281,7 @@ footage, only our own material, and every claim checked against the code.
 ## 60. 2026-12-12 14:19:26
 
 create the video first
+
+## 61. 2026-12-12 15:48:06
+
+add the rest of the narration too
