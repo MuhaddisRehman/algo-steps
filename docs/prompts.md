@@ -244,7 +244,6 @@ create in repo
 
 ## 59. 2026-12-12 14:13:49
 
-<pasted_content id="d211">
 The script in docs/video/option-3-script.md is approved as written. Build the video now by
 following docs/plans/product-video.md, steps 2 to 8. The deadline is Sun 13 Dec 23:59, and the
 plan's fallback rule still applies: a plain ffmpeg cut delivered on time beats a polished one
@@ -278,4 +277,3 @@ project in ../algo-steps-video/, automated footage capture, the composition, and
 muhaddis_mscs26002.mp4 at 1920x1080 and 30 fps, with burned-in captions and an .srt file.
 Show me draft-01 before the final render. Keep the plan's ground rules: at least 70% live
 footage, only our own material, and every claim checked against the code.
-</pasted_content id="d211">
