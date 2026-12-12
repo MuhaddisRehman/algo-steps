@@ -277,3 +277,7 @@ project in ../algo-steps-video/, automated footage capture, the composition, and
 muhaddis_mscs26002.mp4 at 1920x1080 and 30 fps, with burned-in captions and an .srt file.
 Show me draft-01 before the final render. Keep the plan's ground rules: at least 70% live
 footage, only our own material, and every claim checked against the code.
+
+## 60. 2026-12-12 14:19:26
+
+create the video first
