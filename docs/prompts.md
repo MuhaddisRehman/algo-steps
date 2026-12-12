@@ -293,3 +293,58 @@ generate the music bed and create one final render
 ## 63. 2026-12-12 16:23:02
 
 I want subtitles that can be turned off
+
+## 64. 2026-12-12 16:42:58
+
+audit this prompt and check if this is really professional and how things should be done in this context
+
+Pasted brief:
+
+> Watching the video, there's no mouse cursor or anything that guides the viewer's eye. The click
+> rings only flash for about 0.7 s at each click, most clicks are on the Next button at the far
+> right, and the finder and theme scenes have no clicks at all. Fix this before anything else.
+>
+> 1. A smooth animated cursor, in the style of the cursors in Figma product videos:
+>
+>     - Look: a solid coral (#e2705a) arrow pointer, about 24 px, with a thin white outline and a
+>       soft drop shadow. No name tag or label. It's drawn in the overlay layer, never baked into the
+>       footage.
+>     - Movement: glide between targets on a gentle curved path, a quadratic bezier with the control
+>       point offset about 10–15% of the distance. Use straight paths for moves under about 150 px.
+>       Use a smooth ease (power3.inOut or a soft spring with a little overshoot) and about 0.5–0.9 s
+>       per move, longer for longer distances. Arrive about 0.25 s before each click, never late.
+>     - Idle: when the cursor is resting, give it a very slight deterministic drift (a few px on a
+>       slow sine, seeded from time, no Math.random) so it feels held by a hand, not frozen.
+>     - Click: the arrow scales down to about 0.85 and back in roughly 0.15 s, and a coral ring
+>       expands from the tip and fades. This replaces the current click rings.
+>     - Targets: the clicks in assets/footage/*.clicks.json, mapped through the browser-frame scale and
+>       camera zoom so the tip stays exactly on the clicked element while the camera moves.
+>     - Enter and exit: the cursor slides in from the edge of the browser frame at the start of each
+>       footage scene and fades out at the end of it.
+>
+>     Build it once as a reusable piece driven by a list of { time, x, y, click } waypoints, so every
+>     scene uses the same code. Check the registry for a cursor block first, but only use it if it
+>     can do curved, eased paths. Otherwise build it.
+>
+> 2. Guide the eye to what the voice names. In scene 4, when the narration names the stage, step
+>    card, pseudocode line, panel and timeline, add a cursor waypoint on each one so the cursor
+>    points at it, and outline that area in coral while dimming the rest of the frame slightly.
+>    Time each one to the word timings from the transcript, and fade the outline out when the voice
+>    moves on.
+>
+> 3. Keyboard moments. In the finder scene, show key chips ("Ctrl", "K", then the typed "swap",
+>    then "Esc") near the bottom of the browser frame, timed to the footage. In the theme and RTL
+>    scenes, have the cursor move to the control that's being used, even where the take used the
+>    keyboard or storage instead of a click.
+>
+> 4. Don't over-decorate. One guide at a time, never covering the content being explained, and no
+>    cursor on the problem, reveal and end-card slides. If the outlines in point 2 make scene 4 feel
+>    busy next to the cursor, drop the outlines and keep only the cursor.
+>
+> Then run check, snapshot the middle of scenes 4, 5 and 6 and look at the frames yourself, and
+> render renders/draft-03.mp4 in draft quality. Don't overwrite muhaddis_mscs26002.mp4 until I
+> approve draft-03. The deadline is Sun 13 Dec 23:59.
+
+## 65. 2026-12-12 16:53:14
+
+yes

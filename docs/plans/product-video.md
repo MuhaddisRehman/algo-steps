@@ -77,6 +77,12 @@ about 2:30 of 3:00, which is 83%.
   `src/styles/tokens.css`.
 - **Fonts:** Inter and JetBrains Mono, copied into the video project as local font files so
   rendering never falls back to another font.
+- **Cursor (added 12 Dec, draft-03):** one coral pointer drawn over the footage, never recorded
+  in it. It glides on gentle curves to each click in the takes' click logs, and in scene 4 it points
+  at the stage, step card, pseudocode line and panel as the voice names them. It follows the camera
+  zooms exactly. There is no cursor in scene 5, because the camera holds on the stage and the Next
+  button is out of view. The finder scene is keyboard only, so it shows key caps instead. The theme
+  scene uses a new take where the toggle is really clicked, which replaces the dark-to-light wipe.
 - **Subtitles:** not burned into the picture. The user asked on 12 Dec for subtitles that can be
   turned off, so they are an English subtitle track inside the MP4 (on by default, switchable in
   the player) and an `.srt` file beside it. Both come from the ElevenLabs word timings.
