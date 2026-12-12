@@ -205,9 +205,10 @@ beats a polished one delivered late.
 
 ## Open items
 
-- **The live link for the end card.** The user deploys the site to Vercel. Before step 7, get the
-  final URL from the user and check that it opens a lesson, such as `/#/binary-search/1`. The QR
-  code points at that URL. Footage is still captured from the local `pnpm preview` build, so takes
-  don't depend on the network.
+- **The live link for the end card.** Deployed by the user on 12 Dec 2026 at
+  https://algo-steps.vercel.app (also set as the GitHub repository's homepage). The QR code points
+  at that URL. Before step 7, check again that it opens a lesson, such as `/#/binary-search/1`.
+  Footage is still captured from the local `pnpm preview` build, so takes don't depend on the
+  network.
 - **HyperFrames details.** Capture and captions were only partly documented online. Step 4 reads
   the CLI help before relying on them, and the fallback covers a failure.

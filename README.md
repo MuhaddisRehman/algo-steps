@@ -9,6 +9,8 @@ for Data Science_. It clones the layout, navigation and interaction style of
 [Byte Sized Algorithms](https://byte-sized-algorithms.vercel.app/), designed by
 [Dilum Sanjaya](https://x.com/DilumSanjaya), who is credited in the top bar.
 
+**Live site:** https://algo-steps.vercel.app
+
 ## What matches the original
 
 - **Course outline**: the same 14 chapters and 86 lesson titles, in the same order, with the same
