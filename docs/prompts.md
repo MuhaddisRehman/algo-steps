@@ -241,3 +241,41 @@ yes
 ## 58. 2026-12-12 13:52:37
 
 create in repo
+
+## 59. 2026-12-12 14:13:49
+
+<pasted_content id="d211">
+The script in docs/video/option-3-script.md is approved as written. Build the video now by
+following docs/plans/product-video.md, steps 2 to 8. The deadline is Sun 13 Dec 23:59, and the
+plan's fallback rule still applies: a plain ffmpeg cut delivered on time beats a polished one
+delivered late.
+
+Credits (already checked on 12 Dec, don't redo this):
+
+- ElevenLabs Creator plan: 0 of 131,000 credits used this month.
+- The 8 narration blocks are 2,167 characters together. An estimate_only call put one take of
+  all of it at 1,087 credits, on both eleven_v4 and eleven_flash_v2_5. That's 0.5 credits per
+  character because of the 50% launch discount for this connector. The plan's "~2,400" figure is
+  out of date.
+- Spending is approved up to 15,000 credits in total. Run estimate_only before every paid call,
+  and ask me before anything that would go past that limit.
+
+Voice and generation:
+
+- Voice: "Bella - Professional, Bright, Warm" (voice_id hpp4J3VqNfWAUOO0d1Us, American,
+  educational). Model: eleven_v4.
+- Always set generations_count to 1. The tool defaults to 2, which doubles the cost.
+- Create one flow with creative_create_flow first, and put every clip and the music on that flow.
+- Generate scene 1 only, save it to assets/narration/, and give me the path so I can listen.
+  Stop and wait for my approval. Then generate scenes 2 to 8 with the same voice and settings,
+  one clip per scene, pasting each Narration block exactly as written.
+- Never call a generation again to retry: each call is charged. If a clip fails or sounds wrong,
+  tell me and regenerate only that scene.
+- Music bed: run estimate_only first and tell me the cost before generating it.
+
+After the audio is done, carry on with plan steps 3 to 8: timing with ffprobe, the HyperFrames
+project in ../algo-steps-video/, automated footage capture, the composition, and the render to
+muhaddis_mscs26002.mp4 at 1920x1080 and 30 fps, with burned-in captions and an .srt file.
+Show me draft-01 before the final render. Keep the plan's ground rules: at least 70% live
+footage, only our own material, and every claim checked against the code.
+</pasted_content id="d211">
