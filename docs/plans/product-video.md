@@ -74,8 +74,9 @@ about 2:30 of 3:00, which is 83%.
   `src/styles/tokens.css`.
 - **Fonts:** Inter and JetBrains Mono, copied into the video project as local font files so
   rendering never falls back to another font.
-- **Captions:** burned in, at most two lines, in the lower third, with the current word in coral.
-  An `.srt` file is exported as well.
+- **Subtitles:** not burned into the picture. The user asked on 12 Dec for subtitles that can be
+  turned off, so they are an English subtitle track inside the MP4 (on by default, switchable in
+  the player) and an `.srt` file beside it. Both come from the ElevenLabs word timings.
 - **Format:** 1920×1080 at 30 fps.
 
 ## Schedule
