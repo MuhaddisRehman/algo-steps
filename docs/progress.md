@@ -65,8 +65,9 @@ Deliberate differences from the original:
     2. Make the 3-minute product video `muhaddis_mscs26002.mp4` as planned in
        [`plans/product-video.md`](plans/product-video.md): HyperFrames for the edit, automated
        footage of the site, ElevenLabs narration and music. _(current step: the narration
-       script in [`video/option-3-script.md`](video/option-3-script.md) is approved; `draft-01`
-       is rendered with scene 1's narration and waits for review)_
+       final `muhaddis_mscs26002.mp4` was rendered on 12 Dec: 2:59, 1920×1080, 30 fps,
+       -14.7 LUFS, switchable English subtitles plus an `.srt`; it waits for the user's review and
+       upload)_
 3. ~~Deploy to Vercel~~: done by the user on 12 Dec, live at https://algo-steps.vercel.app. The
    URL goes on the video's end card.
 
