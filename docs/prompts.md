@@ -289,3 +289,7 @@ add the rest of the narration too
 ## 62. 2026-12-12 16:21:31
 
 generate the music bed and create one final render
+
+## 63. 2026-12-12 16:23:02
+
+I want subtitles that can be turned off
