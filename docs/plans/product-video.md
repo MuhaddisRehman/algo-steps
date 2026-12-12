@@ -1,7 +1,8 @@
 # Plan: a professional 3-minute product video for AlgoSteps
 
-Status: **planned, not started.** Written on 11 Dec 2026 (AS-15). Revised after an audit (AS-16).
-None of the steps below has run yet.
+Status: **step 1 drafted, waiting for approval.** Written on 11 Dec 2026 (AS-15). Revised after
+an audit (AS-16). The script was written on 12 Dec (AS-20) in `docs/video/option-3-script.md`.
+Steps 2–8 have not run yet.
 
 ## Context
 
@@ -33,7 +34,7 @@ Step 1 replaces it.
   our own pseudocode. The Dilum Sanjaya credit stays on the end card.
 - **Every claim is checked against the site before it is narrated.** Facts to use:
     - 14 chapters, 86 lessons, 529 steps, 21 languages
-    - each lesson chunk is 1–7 kB
+    - each lesson chunk is under 7 kB (3.9–6.5 kB in the 12 Dec build)
     - the timeline can be clicked to jump to a step
     - Arabic and Hebrew switch the page to right-to-left
     - reduced motion is respected (`use-fitted-view.ts` and the block transitions)
@@ -48,7 +49,7 @@ Step 1 replaces it.
 | 4   | Pillar 1: step by step        | 0:34–1:24 | 115   | Binary Search tour in the browser frame. The camera eases in on the stage, then on the step card, the highlighted pseudocode line and the outlined panel. Callout chips and a cursor ring. One uncut ~20 s take. | Stage, step card, pseudocode, panels, clickable timeline. Every frame comes from running the real algorithm. |
 | 5   | Pillar 2: one visual language | 1:24–1:54 | 70    | Binary Heaps, BFS and Grid Paths: a staggered split screen, then each one full screen. Overlay counters: 14 chapters · 86 lessons · 529 steps.                                                                   | The same building blocks draw heaps, graphs and DP tables, across the whole course.                          |
 | 6   | Pillar 3: built for everyone  | 1:54–2:22 | 65    | Control K finder search for "swap". Arabic flips the page right-to-left. Diagonal wipe from dark to light theme. Overlay chips: "21 languages", "reduced motion respected".                                      | Finder, languages, themes, accessibility.                                                                    |
-| 7   | Under the hood                | 2:22–2:48 | 50    | Live footage stays in the background. Tech chips (React 19, TypeScript, Vite, hand-drawn SVG), a three-box diagram (makeFrames → frame → Scene) and a chip "each lesson loads in 1–7 kB".                        | How it is built and why it stays fast.                                                                       |
+| 7   | Under the hood                | 2:22–2:48 | 50    | Live footage stays in the background. Tech chips (React 19, TypeScript, Vite, hand-drawn SVG), a three-box diagram (makeFrames → frame → Scene) and a chip "each lesson loads in under 7 kB".                    | How it is built and why it stays fast.                                                                       |
 | 8   | End card                      | 2:48–3:00 | 15    | Live Vercel URL with a QR code to it, the GitHub URL beneath, "Muhaddis Rehman · MSCS26002 · CS591", "Original design: Dilum Sanjaya". The music resolves.                                                       | Try it live, read the code.                                                                                  |
 
 The live share: scene 1 (montage), scene 3 from 0:26, and scenes 4–7 show real footage. That is

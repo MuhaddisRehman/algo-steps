@@ -64,7 +64,9 @@ Deliberate differences from the original:
        Google Classroom.
     2. Make the 3-minute product video `muhaddis_mscs26002.mp4` as planned in
        [`plans/product-video.md`](plans/product-video.md): HyperFrames for the edit, automated
-       footage of the site, ElevenLabs narration and music. _(current step)_
+       footage of the site, ElevenLabs narration and music. _(current step: the narration
+       script in [`video/option-3-script.md`](video/option-3-script.md) is drafted and waits for
+       the user's approval)_
 3. ~~Deploy to Vercel~~: done by the user on 12 Dec, live at https://algo-steps.vercel.app. The
    URL goes on the video's end card.
 
